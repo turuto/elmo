@@ -185,7 +185,7 @@
   }
 
   /* ================= Estado ================= */
-  let temaElegido = "todo", rondasElegidas = 10, S = null;
+  let temaElegido = "todo", rondasElegidas = 30, S = null;
 
   function nuevaPartida() {
     S = { tema: temaElegido, rondas: rondasElegidas, ronda: 0, puntos: 0, racha: 0, mejorRacha: 0, perfectas: 0,
@@ -263,9 +263,9 @@
       if (["CS", "CI", "CG"].includes(clave) && Math.random() < 0.65) variante = "comp";
       if (["SA", "SR"].includes(clave) && Math.random() < 0.65) variante = "sup";
       const V = {
-        pcs: { pozos: [["P", "Positivo", "📶"], ["C", "Comparativo", "⚖️"], ["S", "Superlativo", "🚀"]], caja: (g) => (g === "P" ? "P" : g[0] === "C" ? "C" : "S"), n: 2 },
-        comp: { pozos: [["CS", "Superioridad", "⬆️"], ["CI", "Inferioridad", "⬇️"], ["CG", "Igualdad", "🟰"]], caja: (g) => (["CS", "CI", "CG"].includes(g) ? g : null), n: 2 },
-        sup: { pozos: [["SA", "Absoluto", "🚀"], ["SR", "Relativo", "🏆"]], caja: (g) => (["SA", "SR"].includes(g) ? g : null), n: 3 },
+        pcs: { pozos: [["P", "Positivo", "📶", "rápido"], ["C", "Comparativo", "⚖️", "más rápido que · tan rápido como"], ["S", "Superlativo", "🚀", "rapidísimo · el más rápido"]], caja: (g) => (g === "P" ? "P" : g[0] === "C" ? "C" : "S"), n: 2 },
+        comp: { pozos: [["CS", "Superioridad", "⬆️", "más rápido que"], ["CI", "Inferioridad", "⬇️", "menos rápido que"], ["CG", "Igualdad", "🟰", "tan rápido como"]], caja: (g) => (["CS", "CI", "CG"].includes(g) ? g : null), n: 2 },
+        sup: { pozos: [["SA", "Absoluto", "🚀", "rapidísimo · muy rápido"], ["SR", "Relativo", "🏆", "el más rápido de todos"]], caja: (g) => (["SA", "SR"].includes(g) ? g : null), n: 3 },
       }[variante];
       const vistos = new Set();
       let chips = [];
@@ -279,7 +279,7 @@
         }
       });
       chips = barajar(chips).map((t, i) => ({ id: i, tok: t, sitio: null }));
-      const pozos = V.pozos.map(([k, texto, icono]) => ({ clave: k, texto, icono, cls: "p-" + k }));
+      const pozos = V.pozos.map(([k, texto, icono, ejemplo]) => ({ clave: k, texto, icono, ejemplo, cls: "p-" + k }));
       const titulos = { pcs: "positivo, comparativo o superlativo", comp: "¿qué tipo de comparativo?", sup: "¿superlativo absoluto o relativo?" };
       return { modo: "clasifica", variante, titulo: titulos[variante], chips, pozos, correcta: (t) => V.caja(t.grado),
         nombreDe: (k) => V.pozos.find((p) => p[0] === k)[1].toLowerCase() };
@@ -406,7 +406,7 @@
   const PINTAR = {
     selecciona(ex) {
       const que = ex.clave === "ID"
-        ? `<span class="objetivo obj-adj">🔍 adjetivos</span>`
+        ? `<span class="objetivo obj-adj">adjetivos</span>`
         : `adjetivos en grado <span class="objetivo obj-${ex.clave}">${NOMBRE_GRADO[ex.clave]}</span>`;
       $("instruccion").innerHTML = `Haz clic en <b>todos</b> los ${que} de la frase. <small style="color:var(--ink-soft)">(Otro clic para desmarcar)</small>`;
       pintarFrase(ex, { clicable: true });
@@ -477,7 +477,7 @@
     ex.pozos.forEach((p) => {
       const d = el("div", "pozo " + p.cls); d.dataset.zona = p.clave;
       const h = el("div", "pozo-h"); h.append(el("span", "pi", p.icono), document.createTextNode(p.texto));
-      const b = el("div", "pozo-b"); d.append(h, b); p.cuerpo = b; pozos.append(d);
+      const b = el("div", "pozo-b"); d.append(h); if (p.ejemplo) d.append(el("div", "pozo-ej", "Ej.: " + p.ejemplo)); d.append(b); p.cuerpo = b; pozos.append(d);
     });
     z.append(banco, pozos);
     [banco, ...pozos.children].forEach((zona) => {

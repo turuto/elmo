@@ -42,7 +42,7 @@
   }
   function leer(clave, defecto) { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch (error) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (error) { return; } }
-  let hist = leer("det_hist", {}), tema = "todo", rondas = 10, juego = null;
+  let hist = leer("det_hist", {}), tema = "todo", rondas = 30, juego = null;
   if (!hist || typeof hist !== "object" || Array.isArray(hist)) hist = {};
   function nivel(clave) {
     const respuestas = Array.isArray(hist[clave]) ? hist[clave] : [];
@@ -141,6 +141,10 @@
       return j >= 0 && !AMBIGUOS.has(frase.tokens[j].texto.toLowerCase());
     });
   }
+  // Instrucción con la categoría (o la palabra) preguntada resaltada en un color propio.
+  function instruccion(...partes) {
+    $("instruccion").replaceChildren(...partes.map((parte) => (typeof parte === "string" ? document.createTextNode(parte) : el("span", `objetivo obj-${parte.clase}`, parte.texto))));
+  }
   function pintarFrase(frase, interactiva, foco, clase, sustituciones) {
     const caja = $("frase"), focos = [].concat(foco ?? []);
     caja.replaceChildren();
@@ -190,6 +194,64 @@
     });
     $("zonaExtra").append(grupo);
   }
+  const EJEMPLOS = {
+    determinado: "el, la, los, las", indeterminado: "un, una, unos, unas", cardinal: "dos, tres, cinco… (cantidad)", ordinal: "primer, segunda, décima… (orden)",
+    art: "el, la, un, unas", dem: "este, esa, aquellos", pos: "mi, tus, nuestra", num: "dos, primer, décima", ind: "algunos, muchos, varias", int: "qué, cuánto, cuántas", rel: "cuyo, cuya, cuyos",
+  };
+  const COLORES_CAJA = ["#0ea5e9", "#f97316", "#10b981", "#8b5cf6", "#eab308", "#ec4899", "#14b8a6"];
+  // Arrastrar y soltar: cada palabra (ficha) va a la caja que le corresponde.
+  // Sin ratón también se puede: se pulsa la ficha y después la caja (teclado o pantalla táctil).
+  function pintarArrastre(ej) {
+    const banco = el("div", "banco");
+    banco.dataset.zona = "__banco"; ej.bancoEl = banco; ej.cogido = null;
+    ej.items.forEach((item, indice) => {
+      const ficha = el("button", "chip", item.etiqueta);
+      ficha.type = "button"; ficha.draggable = true; ficha.setAttribute("aria-pressed", "false"); item.chip = ficha; item.sitio = null;
+      ficha.addEventListener("dragstart", (evento) => {
+        if (juego.comprobado) { evento.preventDefault(); return; }
+        evento.dataTransfer.setData("text/plain", String(indice)); evento.dataTransfer.effectAllowed = "move"; ficha.classList.add("arrastrando");
+      });
+      ficha.addEventListener("dragend", () => ficha.classList.remove("arrastrando"));
+      ficha.addEventListener("click", (evento) => {
+        evento.stopPropagation();
+        if (juego.comprobado) return;
+        const yaCogida = ej.cogido === item;
+        if (ej.cogido) { ej.cogido.chip.classList.remove("cogido"); ej.cogido.chip.setAttribute("aria-pressed", "false"); }
+        ej.cogido = yaCogida ? null : item;
+        if (!yaCogida) { ficha.classList.add("cogido"); ficha.setAttribute("aria-pressed", "true"); }
+      });
+      banco.append(ficha);
+    });
+    const cajas = el("div", `pozos n${ej.items[0].opciones.length}`);
+    ej.cuerpos = {};
+    ej.items[0].opciones.forEach(([valor, texto], posicion) => {
+      const caja = el("div", "pozo"), cabecera = el("button", "pozo-h", texto), cuerpo = el("div", "pozo-b");
+      caja.dataset.zona = valor; caja.style.setProperty("--c", COLORES_CAJA[posicion % COLORES_CAJA.length]);
+      cabecera.type = "button"; cabecera.setAttribute("aria-label", `Colocar aquí la palabra elegida: ${texto}`);
+      caja.append(cabecera);
+      if (EJEMPLOS[valor]) caja.append(el("div", "pozo-ej", `Ej.: ${EJEMPLOS[valor]}`));
+      caja.append(cuerpo); ej.cuerpos[valor] = cuerpo; cajas.append(caja);
+    });
+    $("zonaExtra").append(banco, cajas);
+    [banco, ...cajas.children].forEach((zona) => {
+      zona.addEventListener("dragover", (evento) => { if (juego.comprobado) return; evento.preventDefault(); zona.classList.add("sobre"); });
+      zona.addEventListener("dragleave", (evento) => { if (!zona.contains(evento.relatedTarget)) zona.classList.remove("sobre"); });
+      zona.addEventListener("drop", (evento) => {
+        evento.preventDefault(); zona.classList.remove("sobre");
+        const item = ej.items[Number(evento.dataTransfer.getData("text/plain"))];
+        if (item) colocar(ej, item, zona.dataset.zona);
+      });
+      zona.addEventListener("click", () => { if (ej.cogido && !juego.comprobado) colocar(ej, ej.cogido, zona.dataset.zona); });
+    });
+  }
+  function colocar(ej, item, zona) {
+    item.sitio = zona === "__banco" ? null : zona;
+    (zona === "__banco" ? ej.bancoEl : ej.cuerpos[zona]).append(item.chip);
+    item.chip.classList.remove("cogido"); item.chip.setAttribute("aria-pressed", "false"); ej.cogido = null;
+    const quedan = ej.items.some((otro) => !otro.sitio);
+    ej.bancoEl.classList.toggle("vacio", !quedan);
+    $("btnComprobar").disabled = quedan;
+  }
   function objetivos(frase, filtro, maximo) {
     return frase.tokens.map((token, indice) => ({ token, indice })).filter(({ token }) => filtro(token)).slice(0, maximo);
   }
@@ -219,7 +281,7 @@
     $("modo").className = `modo m-${modo}`;
     $("modo").textContent = { selecciona: "🔍 Busca y selecciona", tipo: "🤔 ¿Qué tipo es?", subtipo: "🗂️ Clasifica", clasifica: "🗂️ Gran clasificación", analiza: "🧩 Analiza la frase", hueco: ej.variante === "error" ? "🔧 Corrige la concordancia" : "✏️ Completa el hueco", escribe: "⌨️ Escribe el numeral con ayuda" }[modo];
     if (modo === "selecciona") {
-      $("instruccion").textContent = `Selecciona todos los ${CATS[cat][0].toLowerCase()} de la frase.${cat === "art" ? " En «al» y «del», marca la palabra completa." : ""}`;
+      instruccion("Selecciona todos los ", { texto: CATS[cat][0].toLowerCase(), clase: cat }, ` de la frase.${cat === "art" ? " En «al» y «del», marca la palabra completa." : ""}`);
       pintarFrase(frase, true, null);
     } else if (modo === "clasifica") {
       const otras = CLAVES.filter((clave) => clave !== cat).sort(() => Math.random() - 0.5).slice(0, 2);
@@ -232,16 +294,16 @@
       pintarSelectores(ej.items);
     } else if (modo === "analiza") {
       const lista = objetivos(frase, (t) => t.cat, 5);
-      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat: palabra.cat, correcta: palabra.cat, token: palabra, opciones: OPC_CATS, etiqueta: `«${contexto(frase, i)}»`, solucion: `«${palabra.texto}»: ${CATS[palabra.cat][0].toLowerCase()}${palabra.sub ? ` (${palabra.sub})` : ""}` }));
-      $("instruccion").textContent = "Esta frase tiene varios determinantes. Elige el tipo de cada uno.";
+      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat: palabra.cat, correcta: palabra.cat, token: palabra, opciones: OPC_CATS, etiqueta: contexto(frase, i), solucion: `«${palabra.texto}»: ${CATS[palabra.cat][0].toLowerCase()}${palabra.sub ? ` (${palabra.sub})` : ""}` }));
+      $("instruccion").textContent = "Esta frase tiene varios determinantes. Arrastra cada uno a su caja. (También puedes pulsar la palabra y después la caja.)";
       pintarFrase(frase, false, lista.map(({ indice: i }) => i), "marca");
-      pintarSelectores(ej.items);
+      pintarArrastre(ej);
     } else if (modo === "subtipo") {
       const lista = objetivos(frase, (t) => t.cat === cat && t.sub, 4);
-      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat, correcta: palabra.sub, token: palabra, opciones: SUBTIPOS[cat], etiqueta: `«${contexto(frase, i)}»`, solucion: `«${palabra.texto}»: ${palabra.sub}` }));
-      $("instruccion").textContent = `Elige el tipo de cada ${cat === "art" ? "artículo" : "numeral"} marcado.`;
+      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat, correcta: palabra.sub, token: palabra, opciones: SUBTIPOS[cat], etiqueta: contexto(frase, i), solucion: `«${palabra.texto}»: ${palabra.sub}` }));
+      instruccion("Arrastra cada ", { texto: cat === "art" ? "artículo" : "numeral", clase: cat }, " marcado a su caja. (También puedes pulsar la palabra y después la caja.)");
       pintarFrase(frase, false, lista.map(({ indice: i }) => i), "marca");
-      pintarSelectores(ej.items);
+      pintarArrastre(ej);
     } else if (modo === "hueco") {
       const sustituciones = { [ej.indice]: ej.variante === "error" ? igualar(ej.erronea, ej.token.texto) : "______" };
       $("instruccion").textContent = ej.variante === "error" ? "Hay un error de concordancia en la palabra resaltada. ¿Cómo se escribe bien?" : "Elige la forma que completa la frase y concuerda con el sustantivo.";
@@ -250,7 +312,7 @@
     } else if (modo === "escribe") {
       const libres = NUMERALES.filter((item, i) => !juego.numeros.has(i)), item = azar(libres.length ? libres : NUMERALES);
       juego.numeros.add(NUMERALES.indexOf(item)); ej.item = item;
-      $("instruccion").textContent = "Escribe con letras el numeral que falta. La cifra está entre paréntesis. Si quieres, pulsa una palabra de ayuda para copiarla.";
+      instruccion("Escribe con letras el ", { texto: "numeral", clase: "num" }, " que falta. La cifra está entre paréntesis. Si quieres, pulsa una palabra de ayuda para copiarla.");
       $("frase").replaceChildren(); $("frase").textContent = item.frase.replace("___", "______");
       const distractores = NUMERALES.filter((otro) => otro.tipo === item.tipo && otro.respuesta !== item.respuesta).map((otro) => otro.respuesta).sort(() => Math.random() - 0.5).slice(0, 2);
       const ayuda = el("div", "ayuda fichas");
@@ -266,7 +328,7 @@
       entrada.addEventListener("keydown", (evento) => { if (evento.key === "Enter" && !$("btnComprobar").disabled) comprobar(); });
       ej.entrada = entrada; $("zonaExtra").append(entrada); entrada.focus();
     } else {
-      $("instruccion").textContent = `¿Qué tipo de determinante es «${token.texto}» en esta frase?`;
+      instruccion("¿Qué tipo de determinante es ", { texto: `«${token.texto}»`, clase: "palabra" }, " en esta frase?");
       pintarFrase(frase, false, indice);
       pintarOpciones(OPC_CATS);
     }
@@ -296,12 +358,18 @@
       solucion = marcadas.map((token) => `«${token.texto}»${token.sub ? ` (${token.sub})` : ""}`).join(", ");
       notas = marcadas.map((token) => token.nota);
     } else if (ej.items) {
+      if (ej.cogido) ej.cogido.chip.classList.remove("cogido");
       ej.items.forEach((item) => {
-        const acierto = item.control.value === item.correcta;
+        const arrastre = !!item.chip, acierto = (arrastre ? item.sitio : item.control.value) === item.correcta;
         if (acierto) aciertos++; else errores++;
         anotar(item.cat, acierto);
-        item.control.disabled = true;
-        item.control.classList.add(acierto ? "respuesta-ok" : "respuesta-ko");
+        if (arrastre) {
+          item.chip.draggable = false; item.chip.disabled = true; item.chip.classList.add(acierto ? "ok" : "ko");
+          if (!acierto) item.chip.append(el("span", "correccion", `→ ${item.opciones.find(([valor]) => valor === item.correcta)[1].toLowerCase()}`));
+        } else {
+          item.control.disabled = true;
+          item.control.classList.add(acierto ? "respuesta-ok" : "respuesta-ko");
+        }
       });
       solucion = ej.items.map((item) => item.solucion).join("; ");
       notas = ej.items.map((item) => item.token.nota);
