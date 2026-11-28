@@ -1,5 +1,7 @@
 # CLAUDE.md
 
-Project instructions are maintained in a single shared file so Copilot and Claude Code stay in sync:
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-@.github/copilot-instructions.md
+All project instructions live in `AGENTS.md`:
+
+@AGENTS.md
