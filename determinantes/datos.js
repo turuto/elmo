@@ -1,86 +1,158 @@
 "use strict";
 
-(() => {
-  const grupos = [
-    {
-      frases: [
-        "[el]{AD} gato", "[la]{AD} pelota", "[los]{AD} árboles", "[las]{AD} estrellas", "[el]{AD} cuaderno",
-        "[un]{AI} perro", "[una]{AI} mochila", "[unos]{AI} lápices", "[unas]{AI} flores", "[una]{AI} bicicleta",
-      ],
-      moldes: [(frase) => `Vi ${frase} ayer.`, (frase) => `Encontré ${frase} aquí.`, (frase) => `Mira ${frase} ahora.`],
-    },
-    {
-      frases: [
-        "[este]{DE} libro", "[esta]{DE} casa", "[estos]{DE} zapatos", "[estas]{DE} fotos", "[ese]{DE} tren",
-        "[esa]{DE} montaña", "[esos]{DE} pájaros", "[esas]{DE} nubes", "[aquel]{DE} castillo", "[aquellas]{DE} islas",
-      ],
-      moldes: [(frase) => `Vi ${frase} ayer.`, (frase) => `Recuerdo ${frase} bien.`, (frase) => `Mira ${frase} ahora.`],
-    },
-    {
-      frases: [
-        "[mi]{PO} hermano", "[tu]{PO} hermana", "[su]{PO} perro", "[mis]{PO} libros", "[tus]{PO} dibujos",
-        "[sus]{PO} amigos", "[nuestro]{PO} equipo", "[nuestra]{PO} clase", "[vuestros]{PO} juegos", "[vuestras]{PO} bicicletas",
-      ],
-      moldes: [(frase) => `Vi ${frase} ayer.`, (frase) => `Recuerdo ${frase} bien.`, (frase) => `Mira ${frase} ahora.`],
-    },
-    {
-      frases: [
-        "[dos]{NC} gatos", "[tres]{NC} casas", "[cinco]{NC} estrellas", "[seis]{NC} globos", "[diez]{NC} libros",
-        "[el]{AD} [primer]{NO} premio", "[el]{AD} [segundo]{NO} piso", "[el]{AD} [tercer]{NO} puesto", "[la]{AD} [cuarta]{NO} fila", "[la]{AD} [décima]{NO} página",
-      ],
-      moldes: [(frase) => `Vi ${frase} ayer.`, (frase) => `Recuerdo ${frase} bien.`, (frase) => `Mira ${frase} ahora.`],
-    },
-    {
-      frases: [
-        "[algunos]{IN} amigos", "[algunas]{IN} flores", "[muchos]{IN} pájaros", "[muchas]{IN} montañas", "[pocos]{IN} trenes",
-        "[pocas]{IN} nubes", "[varios]{IN} libros", "[varias]{IN} estrellas", "[ciertos]{IN} lugares", "[otras]{IN} fotos",
-      ],
-      moldes: [(frase) => `Vi ${frase} ayer.`, (frase) => `Recuerdo ${frase} bien.`, (frase) => `Mira ${frase} ahora.`],
-    },
-    {
-      frases: [
-        "[qué]{IE} libro eligieron", "[qué]{IE} película prefieren", "[qué]{IE} camino tomaron", "[cuántos]{IE} niños llegaron", "[cuántas]{IE} flores compraron",
-        "[cuánto]{IE} tiempo necesitan", "[cuánta]{IE} leche queda", "[cuántos]{IE} libros faltan", "[cuántas]{IE} páginas quedan", "[qué]{IE} canción cantaron",
-      ],
-      moldes: [(frase) => `¿Sabes ${frase}?`, (frase) => `¿Recuerdas ${frase}?`, (frase) => `Dime ${frase}.`],
-    },
-    {
-      frases: [
-        "[cuyo]{RE} hermano estudia música", "[cuya]{RE} hermana vive cerca", "[cuyos]{RE} amigos juegan aquí", "[cuyas]{RE} primas cantan bien", "[cuyo]{RE} perro duerme fuera",
-        "[cuya]{RE} bicicleta brilla mucho", "[cuyos]{RE} abuelos viajan mañana", "[cuyas]{RE} hermanas dibujan bien", "[cuyo]{RE} gato salta alto", "[cuya]{RE} madre trabaja aquí",
-      ],
-      moldes: [(frase) => `Conocí a alguien ${frase}.`, (frase) => `Busco a alguien ${frase}.`, (frase) => `Recuerdo a alguien ${frase}.`],
-    },
-  ];
+// Sintaxis: [palabra]{CÓDIGO} marca un determinante; {CÓDIGO|nota} añade una explicación.
+// AD artículo determinado · AI artículo indeterminado · DE demostrativo · PO posesivo
+// NC numeral cardinal · NO numeral ordinal · IN indefinido · IE interrogativo/exclamativo · RE relativo
+// Todos los determinantes de una frase deben ir marcados, o la corrección los dará por errores.
+const NOTA_DEL = "«Del» es la contracción de «de + el» y contiene el artículo «el».";
+const NOTA_AL = "«Al» es la contracción de «a + el» y contiene el artículo «el».";
 
-  window.DET_FRASES = grupos.flatMap(({ frases, moldes }) =>
-    frases.flatMap((frase) => moldes.map((molde) => molde(frase)))
-  );
-  window.DET_FRASES.push(
-    "¡[Qué]{IE} paisaje tan bonito!",
-    "¡[Cuánta]{IE} gente ha venido!",
-    "¡[Cuántos]{IE} libros tienes!",
-    "¡[Cuántas]{IE} estrellas brillan [esta]{DE} noche!",
-    "¡[Qué]{IE} sorpresa tan divertida!",
-    "[La]{AD} niña juega en [el]{AD} parque.",
-    "[Un]{AI} perro pequeño duerme en [la]{AD} alfombra.",
-    "[Las]{AD} estrellas brillan sobre [los]{AD} tejados.",
-    "[Unas]{AI} flores amarillas adornan [la]{AD} ventana.",
-    "[El]{AD} abuelo preparó [una]{AI} merienda deliciosa.",
-    "[Los]{AD} niños encontraron [un]{AI} mapa debajo de [la]{AD} mesa.",
-    "[Una]{AI} mariposa entró por [la]{AD} puerta abierta.",
-    "[El]{AD} gato de [la]{AD} vecina persigue a [un]{AI} ratón.",
-    "[Las]{AD} abejas construyeron [unos]{AI} panales cerca [del]{AD|«Del» es la contracción de «de + el» y contiene el artículo «el».} árbol.",
-    "[Mi]{PO} prima encontró [una]{AI} moneda en [el]{AD} bolsillo de [la]{AD} chaqueta.",
-    "[Unos]{AI} músicos tocaron canciones alegres en [la]{AD} plaza.",
-    "[La]{AD} profesora dejó [los]{AD} cuadernos encima de [una]{AI} silla.",
-    "[El]{AD} viento movía [unas]{AI} hojas secas por [el]{AD} camino.",
-    "[Los]{AD} exploradores descubrieron [una]{AI} cueva junto [al]{AD|«Al» es la contracción de «a + el» y contiene el artículo «el».} río.",
-    "[Una]{AI} estrella fugaz cruzó [el]{AD} cielo durante [la]{AD} noche.",
-    "[La]{AD} abuela guardaba [unos]{AI} botones antiguos en [una]{AI} caja de madera.",
-    "[Los]{AD} jugadores dejaron [las]{AD} mochilas junto a [un]{AI} banco.",
-    "[El]{AD|«Águila» es femenino: decimos «el águila blanca» por su a tónica inicial.} águila volaba sobre [una]{AI} montaña nevada.",
-    "[La]{AD} médica explicó [el]{AD} problema a [unos]{AI} pacientes [del]{AD|«Del» es la contracción de «de + el» y contiene el artículo «el».} hospital.",
-    "[Los]{AD} vecinos organizaron [una]{AI} fiesta en [el]{AD} patio de [las]{AD} viviendas."
-  );
-})();
+window.DET_FRASES = [
+  // Numerales junto a determinantes de otros tipos
+  "[Los]{AD} niños de [mi]{PO} clase compraron [tres]{NC} libros en [aquella]{DE} tienda.",
+  `En [el]{AD} jardín de [mi]{PO} abuela hay [cuatro]{NC} manzanos y [algunos]{IN} perales.`,
+  "[Nuestro]{PO} equipo ganó [el]{AD} [segundo]{NO} partido con [dos]{NC} goles de [la]{AD} capitana.",
+  "[Esta]{DE} mañana [mi]{PO} hermano terminó [la]{AD} [tercera]{NO} carrera de [la]{AD} temporada.",
+  "[Unos]{AI} vecinos plantaron [doce]{NC} tulipanes junto a [la]{AD} entrada de [su]{PO} casa.",
+  "[El]{AD} [primer]{NO} día de excursión vimos [muchos]{IN} ciervos en [el]{AD} bosque.",
+  `[Cinco]{NC} golondrinas descansaban sobre [aquel]{DE} cable [del]{AD|${NOTA_DEL}} tejado.`,
+  "[Mi]{PO} prima vive en [el]{AD} [quinto]{NO} piso de [un]{AI} edificio con [dos]{NC} ascensores.",
+  "[La]{AD} profesora repartió [veinte]{NC} fichas entre [los]{AD} alumnos de [la]{AD} [primera]{NO} fila.",
+  "[Ese]{DE} ciclista llegó [el]{AD} [décimo]{NO} a [la]{AD} meta tras [cuatro]{NC} horas de esfuerzo.",
+  "[Cien]{NC} personas esperaban [su]{PO} turno en [la]{AD} puerta de [ese]{DE} museo.",
+  "[Mis]{PO} primos viven en [la]{AD} [segunda]{NO} casa de [esta]{DE} calle y tienen [dos]{NC} perros.",
+  `[El]{AD} panadero hornea [mil]{NC} panecillos [cada]{IN} madrugada para [los]{AD} clientes [del]{AD|${NOTA_DEL}} barrio.`,
+  "[Vuestra]{PO} clase ocupa [el]{AD} [cuarto]{NO} lugar en [la]{AD} clasificación de [este]{DE} trimestre.",
+  "[Tu]{PO} hermana recogió [ocho]{NC} conchas en [la]{AD} playa durante [el]{AD} [primer]{NO} verano.",
+  "[Aquellos]{DE} escaladores subieron [la]{AD} montaña en [tres]{NC} jornadas.",
+  "[Nuestra]{PO} tía compró [dos]{NC} entradas para [el]{AD} [segundo]{NO} concierto de [la]{AD} gira.",
+  "[Los]{AD} atletas corrieron [diez]{NC} kilómetros bajo [un]{AI} sol abrasador.",
+  "[El]{AD} [tercer]{NO} libro de [esta]{DE} saga tiene [trescientas]{NC} páginas ilustradas.",
+  "[La]{AD} bibliotecaria colocó [quince]{NC} novelas en [la]{AD} [quinta]{NO} estantería de [su]{PO} sección.",
+  "Hay [tres]{NC} coches aparcados delante de [mi]{PO} casa y [otro]{IN} coche más en [la]{AD} esquina.",
+  "[Los]{AD} concursantes respondieron [seis]{NC} preguntas y ganaron [el]{AD} [segundo]{NO} premio de [la]{AD} tarde.",
+
+  // Artículos y contracciones
+  `[Las]{AD} abejas construyeron [unos]{AI} panales cerca [del]{AD|${NOTA_DEL}} árbol de [nuestro]{PO} patio.`,
+  `[Los]{AD} exploradores descubrieron [una]{AI} cueva junto [al]{AD|${NOTA_AL}} río y [muchas]{IN} huellas de [aquel]{DE} animal.`,
+  "[El]{AD|«Águila» es femenino: decimos «el águila blanca» por su a tónica inicial.} águila volaba sobre [una]{AI} montaña nevada y [sus]{PO} polluelos dormían en [el]{AD} nido.",
+  `[La]{AD} médica explicó [el]{AD} problema a [unos]{AI} pacientes [del]{AD|${NOTA_DEL}} hospital y les dio [dos]{NC} recetas.`,
+  "[Los]{AD} vecinos organizaron [una]{AI} fiesta en [el]{AD} patio de [las]{AD} viviendas y [todos]{IN} trajeron [algún]{IN} postre.",
+  "[Una]{AI} estrella fugaz cruzó [el]{AD} cielo durante [la]{AD} noche y [mis]{PO} amigos pidieron [un]{AI} deseo.",
+  "[La]{AD} abuela guardaba [unos]{AI} botones antiguos en [una]{AI} caja de madera que heredó de [su]{PO} madre.",
+  "[El]{AD} viento movía [unas]{AI} hojas secas por [el]{AD} camino mientras [ese]{DE} perro buscaba [un]{AI} palo.",
+  "[Unos]{AI} músicos tocaron canciones alegres en [la]{AD} plaza y [los]{AD} paseantes bailaron [un]{AI} buen rato.",
+  "[La]{AD} niña encontró [un]{AI} mapa debajo de [la]{AD} cama y [varios]{IN} amigos la ayudaron a seguir [las]{AD} pistas.",
+  `[Un]{AI} pescador lanzó [la]{AD} red [al]{AD|${NOTA_AL}} mar y recogió [cuatro]{NC} peces plateados para [su]{PO} familia.`,
+  "[Las]{AD} estrellas brillaban sobre [los]{AD} tejados cuando [unas]{AI} nubes taparon [la]{AD} luna.",
+  "[El]{AD} cartero dejó [una]{AI} carta en [el]{AD} buzón de [nuestro]{PO} vecino antes de [aquella]{DE} tormenta.",
+  "[Una]{AI} mariposa entró por [la]{AD} ventana y se posó sobre [mi]{PO} cuaderno de ciencias.",
+  `[Los]{AD} jugadores dejaron [las]{AD} mochilas junto a [un]{AI} banco y corrieron hacia [el]{AD} campo [del]{AD|${NOTA_DEL}} colegio.`,
+  `[Unas]{AI} flores amarillas adornan [la]{AD} ventana de [tu]{PO} habitación y [otras]{IN} flores cuelgan [del]{AD|${NOTA_DEL}} balcón.`,
+
+  // Demostrativos
+  "[Estas]{DE} zapatillas son más cómodas que [esas]{DE} botas que compramos [el]{AD} invierno pasado.",
+  "[Aquel]{DE} castillo que visitó [mi]{PO} profesor tiene [tres]{NC} torres y [una]{AI} muralla enorme.",
+  "[Esos]{DE} pájaros construyen [sus]{PO} nidos en [las]{AD} ramas más altas de [este]{DE} bosque.",
+  "[Este]{DE} verano viajaremos a [una]{AI} isla donde [los]{AD} habitantes cultivan [muchas]{IN} frutas.",
+  "[Aquellas]{DE} nubes oscuras anuncian [una]{AI} tormenta y [los]{AD} marineros recogen [sus]{PO} redes.",
+  "[Esa]{DE} canción que suena en [la]{AD} radio la cantaba [mi]{PO} abuelo cuando yo era pequeña.",
+  "[Estos]{DE} [dos]{NC} libros son de [mi]{PO} hermana, pero [aquellos]{DE} [tres]{NC} libros son de [la]{AD} biblioteca.",
+  "[Este]{DE} museo guarda [cien]{NC} cuadros y [algunas]{IN} esculturas de [un]{AI} artista famoso.",
+  "[Aquel]{DE} niño de [la]{AD} fila de atrás levantó [la]{AD} mano para pedir [otro]{IN} lápiz.",
+  "[Esas]{DE} fotos de [tu]{PO} viaje enseñan [unos]{AI} paisajes que no olvidaré [esta]{DE} semana.",
+  "[Esta]{DE} tarde [mis]{PO} amigos y yo montaremos [una]{AI} tienda de campaña en [aquel]{DE} prado.",
+  "[Aquellos]{DE} montañeros subieron [el]{AD} [segundo]{NO} pico con [poca]{IN} agua y [mucho]{IN} cansancio.",
+  "[Ese]{DE} tren sale de [la]{AD} estación a [las]{AD} [ocho]{NC} horas y lleva [cinco]{NC} vagones llenos de turistas.",
+  "[Estos]{DE} ejercicios son más fáciles que [aquellos]{DE} ejercicios de [la]{AD} semana pasada, según [mi]{PO} maestra.",
+
+  // Posesivos
+  "[Mi]{PO} hermano y [tu]{PO} prima juegan en [el]{AD} parque con [su]{PO} perro y [una]{AI} pelota nueva.",
+  "[Nuestro]{PO} equipo entrena [tres]{NC} tardes por semana en [el]{AD} campo de [la]{AD} ciudad.",
+  "[Vuestras]{PO} bicicletas están en [el]{AD} garaje junto a [las]{AD} bicicletas de [mis]{PO} primos.",
+  "[Mis]{PO} abuelos preparan [una]{AI} tarta para [el]{AD} cumpleaños de [su]{PO} nieta y [todos]{IN} [los]{AD} invitados.",
+  "[Tus]{PO} dibujos cuelgan en [la]{AD} pared de [esta]{DE} clase junto a [los]{AD} dibujos de [nuestros]{PO} compañeros.",
+  "[Nuestra]{PO} profesora nos pidió [dos]{NC} redacciones sobre [aquel]{DE} viaje con [nuestras]{PO} familias.",
+  "[Sus]{PO} amigos llegaron temprano y dejaron [los]{AD} abrigos sobre [el]{AD} sofá de [tu]{PO} salón.",
+  "[Vuestro]{PO} jardín tiene [muchas]{IN} flores y [un]{AI} pozo que da agua a [los]{AD} árboles de [la]{AD} huerta.",
+  "[Mi]{PO} madre guarda [las]{AD} llaves de [nuestra]{PO} casa en [un]{AI} cajón de [la]{AD} cocina.",
+  "[Su]{PO} hermana ganó [el]{AD} [primer]{NO} premio de [la]{AD} feria con [un]{AI} proyecto sobre [los]{AD} planetas.",
+  "[Tu]{PO} mochila pesa poco porque solo llevas [dos]{NC} cuadernos y [un]{AI} estuche.",
+  "[Vuestros]{PO} vecinos cuidan [el]{AD} jardín de [esta]{DE} calle con [mucho]{IN} cariño.",
+  "[Nuestros]{PO} abuelos nos contaron [varias]{IN} historias de [su]{PO} pueblo durante [la]{AD} cena.",
+  "[Mis]{PO} zapatos nuevos están en [la]{AD} entrada, junto a [las]{AD} botas de [mi]{PO} padre.",
+
+  // Indefinidos
+  "[Algunos]{IN} niños de [la]{AD} clase tocan [un]{AI} instrumento y [otros]{IN} niños cantan en [el]{AD} coro.",
+  "[Muchas]{IN} personas visitan [este]{DE} parque [cada]{IN} domingo para pasear con [sus]{PO} perros.",
+  "[Pocos]{IN} alumnos terminaron [el]{AD} examen antes de [la]{AD} hora y [varios]{IN} alumnos pidieron más tiempo.",
+  "[Todos]{IN} [los]{AD} invitados trajeron [algún]{IN} regalo para [la]{AD} fiesta de [mi]{PO} hermana.",
+  `[Ningún]{IN} jugador [del]{AD|${NOTA_DEL}} equipo quiso abandonar [el]{AD} campo, aunque [varias]{IN} nubes amenazaban lluvia.`,
+  `[Varios]{IN} pescadores salieron [al]{AD|${NOTA_AL}} mar con [sus]{PO} barcas y volvieron con [pocos]{IN} peces.`,
+  "[Cada]{IN} mañana [mi]{PO} abuelo da [un]{AI} paseo por [el]{AD} paseo marítimo y saluda a [muchos]{IN} vecinos.",
+  "[Otras]{IN} compañeras prefirieron quedarse en [la]{AD} biblioteca con [aquellos]{DE} libros de aventuras.",
+  "[Ciertos]{IN} animales duermen durante [el]{AD} invierno en [una]{AI} cueva y despiertan en [la]{AD} primavera.",
+  "[Algunas]{IN} tardes [mis]{PO} amigos y yo jugamos en [el]{AD} patio con [una]{AI} cuerda y [otros]{IN} juguetes.",
+  "[Muchos]{IN} turistas fotografían [la]{AD} catedral porque tiene [dos]{NC} torres y [unas]{AI} vidrieras preciosas.",
+  "[Poca]{IN} gente sabe que [este]{DE} río nace en [una]{AI} fuente escondida entre [las]{AD} rocas.",
+  "[Bastantes]{IN} niños llevan [su]{PO} merienda en [una]{AI} fiambrera y [otros]{IN} alumnos la compran en [el]{AD} comedor.",
+  "[Demasiados]{IN} coches circulan por [esta]{DE} avenida a [la]{AD} hora de [la]{AD} salida.",
+
+  // Interrogativos y exclamativos
+  "Dime [qué]{IE} libro quieres leer en [la]{AD} biblioteca de [tu]{PO} colegio.",
+  "¿[Cuántos]{IE} alumnos de [tu]{PO} clase viajan [este]{DE} verano a [la]{AD} costa?",
+  "¿Sabes [qué]{IE} película vieron [mis]{PO} primos en [el]{AD} cine con [sus]{PO} amigos?",
+  "¡[Qué]{IE} paisaje tan bonito se ve desde [aquel]{DE} mirador!",
+  "¡[Cuánta]{IE} gente ha venido a [la]{AD} fiesta de [nuestro]{PO} barrio!",
+  "¿[Cuántas]{IE} páginas has leído de [ese]{DE} libro durante [las]{AD} vacaciones?",
+  "Quiero saber [cuánto]{IE} tiempo tardaron [los]{AD} excursionistas en subir [la]{AD} montaña con [sus]{PO} mochilas.",
+  "¡[Cuántos]{IE} libros tienes en [tu]{PO} estantería, [una]{AI} biblioteca entera!",
+  "¿[Qué]{IE} camino tomaron [los]{AD} exploradores para llegar a [aquella]{DE} isla?",
+  "Pregúntale a [la]{AD} profesora [cuántos]{IE} ejercicios debemos hacer para [el]{AD} lunes.",
+  "¡[Qué]{IE} sorpresa tan divertida nos prepararon [nuestros]{PO} abuelos con [dos]{NC} tartas!",
+  "¿[Cuánta]{IE} leche queda en [la]{AD} nevera para [el]{AD} desayuno de mañana?",
+  "No recuerdo [qué]{IE} canción cantaron [los]{AD} niños en [el]{AD} festival de fin de curso.",
+  "¿[Cuántas]{IE} estrellas ves en [esta]{DE} noche tan clara, [mi]{PO} querida amiga?",
+
+  // Relativos
+  "Conocí a [una]{AI} escritora [cuyos]{RE} libros hablan de [los]{AD} animales de [la]{AD} selva.",
+  "Busco a [un]{AI} amigo [cuya]{RE} hermana vive cerca de [esta]{DE} plaza y toca [el]{AD} violín.",
+  "[El]{AD} niño [cuyo]{RE} perro se perdió buscó por [todo]{IN} [el]{AD} barrio con [sus]{PO} vecinos.",
+  "Recuerdo a [la]{AD} maestra [cuyas]{RE} clases de música alegraban [los]{AD} viernes de [aquel]{DE} curso.",
+  "Viven en [una]{AI} casa [cuyo]{RE} tejado es rojo y [cuyas]{RE} ventanas dan a [la]{AD} montaña.",
+  "Saludé a [los]{AD} vecinos [cuyos]{RE} hijos juegan con [mis]{PO} primos en [el]{AD} parque [cada]{IN} tarde.",
+  "Admiro a [aquel]{DE} pintor [cuyas]{RE} obras cuelgan en [el]{AD} museo de [la]{AD} ciudad desde hace [veinte]{NC} años.",
+  "Compré [un]{AI} libro [cuya]{RE} portada tiene [dos]{NC} dragones y [un]{AI} castillo dibujados a mano.",
+  "Ayer conocimos a [un]{AI} pastor [cuyo]{RE} rebaño tiene [cien]{NC} ovejas y [varios]{IN} perros guardianes.",
+  "[La]{AD} vecina [cuyos]{RE} gatos duermen en [nuestro]{PO} jardín nos regaló [unas]{AI} galletas.",
+  "Allí está [la]{AD} escuela [cuyo]{RE} patio tiene [muchos]{IN} árboles y [dos]{NC} pistas de baloncesto.",
+  "Conozco a [un]{AI} músico [cuyas]{RE} canciones suenan [cada]{IN} mañana en [la]{AD} radio de [mi]{PO} coche.",
+  "[Mi]{PO} tía, [cuyo]{RE} trabajo consiste en cuidar [los]{AD} bosques, vive en [aquella]{DE} casa de [la]{AD} sierra.",
+  "[Los]{AD} niños [cuyas]{RE} familias viven lejos llegan en [el]{AD} autobús de [las]{AD} [ocho]{NC} horas a [su]{PO} colegio."
+];
+
+// Numerales para escribir con letras: [frase con ___ y la cifra entre paréntesis, respuesta, tipo]
+window.DET_NUMERALES = [
+  ["Hay ___ coches aparcados en la calle (3).", "tres", "cardinal"],
+  ["Mi abuela tiene ___ gallinas en el corral (12).", "doce", "cardinal"],
+  ["En mi clase hay ___ alumnos (25).", "veinticinco", "cardinal"],
+  ["El tren lleva ___ vagones (16).", "dieciséis", "cardinal"],
+  ["Compré ___ lápices de colores (22).", "veintidós", "cardinal"],
+  ["En el equipo juegan ___ jugadores (11).", "once", "cardinal"],
+  ["Este libro tiene ___ páginas (100).", "cien", "cardinal"],
+  ["El colegio tiene ___ ventanas (30).", "treinta", "cardinal"],
+  ["Mi tío vive a ___ kilómetros de aquí (15).", "quince", "cardinal"],
+  ["La caja contiene ___ canicas (13).", "trece", "cardinal"],
+  ["Hay ___ sillas en la sala (18).", "dieciocho", "cardinal"],
+  ["Tu hermana tiene ___ años (9).", "nueve", "cardinal"],
+  ["Hoy es el ___ día de clase (1.º).", "primer", "ordinal"],
+  ["Vivo en el ___ piso (5.º).", "quinto", "ordinal"],
+  ["Es la ___ vez que viajo en tren (2.ª).", "segunda", "ordinal"],
+  ["Mi hermano ganó el ___ premio (3.º).", "tercer", "ordinal"],
+  ["Subí a la ___ planta del museo (4.ª).", "cuarta", "ordinal"],
+  ["Estoy leyendo la ___ página del libro (10.ª).", "décima", "ordinal"],
+  ["Ayer leí el ___ capítulo (7.º).", "séptimo", "ordinal"],
+  ["Hoy es el ___ cumpleaños de mi primo (9.º).", "noveno", "ordinal"],
+  ["Mi clase está en la ___ fila (6.ª).", "sexta", "ordinal"],
+  ["Es el ___ año que juego al fútbol (8.º).", "octavo", "ordinal"],
+];

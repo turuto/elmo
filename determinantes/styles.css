@@ -296,3 +296,14 @@ dialog#chuleta::backdrop{background:rgba(30,27,75,.55);backdrop-filter:blur(4px)
 .opciones{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .prog-fila{grid-template-columns:minmax(0,1fr) auto auto}
 @media(max-width:700px){.temas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.modo.m-tipo,.modo.m-subtipo{background:linear-gradient(90deg,#f97316,#f43f5e)}
+.modo.m-clasifica{background:linear-gradient(90deg,#10b981,#84cc16)}
+.modo.m-analiza{background:linear-gradient(90deg,#06b6d4,#3b82f6)}
+.modo.m-hueco{background:linear-gradient(90deg,#ec4899,#f97316)}
+.modo.m-escribe{background:linear-gradient(90deg,#eab308,#f97316)}
+.entrada-texto{display:block;width:100%;max-width:360px;margin:0 auto 18px;font:inherit;font-size:20px;font-weight:800;text-align:center;padding:12px 14px;border:3px solid #a5b4fc;border-radius:14px}
+.entrada-texto:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+.entrada-texto.respuesta-ok{border-color:var(--ok);background:var(--ok-l);color:#14532d}
+.entrada-texto.respuesta-ko{border-color:var(--ko);background:var(--ko-l);color:#7f1d1d}
+.w.marca{border-bottom-color:#6366f1}
