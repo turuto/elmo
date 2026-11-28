@@ -8,6 +8,22 @@
   };
   const CODIGOS = { AD: ["art", "determinado"], AI: ["art", "indeterminado"], DE: ["dem"], PO: ["pos"], NC: ["num", "cardinal"], NO: ["num", "ordinal"], IN: ["ind"], IE: ["int"], RE: ["rel"] };
   const CLAVES = Object.keys(CATS);
+  const OPC_CATS = CLAVES.map((clave) => [clave, CATS[clave][0]]);
+  const SUBTIPOS = { art: [["determinado", "Determinado"], ["indeterminado", "Indeterminado"]], num: [["cardinal", "Cardinal"], ["ordinal", "Ordinal"]] };
+  const FAMILIAS = [
+    ["el", "la", "los", "las"], ["un", "una", "unos", "unas"],
+    ["este", "esta", "estos", "estas"], ["ese", "esa", "esos", "esas"], ["aquel", "aquella", "aquellos", "aquellas"],
+    ["mi", "mis"], ["tu", "tus"], ["su", "sus"],
+    ["nuestro", "nuestra", "nuestros", "nuestras"], ["vuestro", "vuestra", "vuestros", "vuestras"],
+    ["algún", "alguna", "algunos", "algunas"], ["ningún", "ninguna"], ["mucho", "mucha", "muchos", "muchas"], ["poco", "poca", "pocos", "pocas"],
+    ["varios", "varias"], ["otro", "otra", "otros", "otras"], ["todo", "toda", "todos", "todas"], ["cierto", "cierta", "ciertos", "ciertas"],
+    ["bastante", "bastantes"], ["demasiado", "demasiada", "demasiados", "demasiadas"],
+    ["cuánto", "cuánta", "cuántos", "cuántas"], ["cuyo", "cuya", "cuyos", "cuyas"],
+  ];
+  const FAMILIA_DE = new Map(FAMILIAS.flatMap((familia) => familia.map((palabra) => [palabra, familia])));
+  // Sustantivos que valen para masculino y femenino: no permiten decidir la concordancia.
+  const AMBIGUOS = new Set(["atletas", "ciclista", "concursantes", "excursionistas", "turistas", "paseantes", "artista", "estudiantes", "cantante", "habitantes", "clientes", "pacientes"]);
+  const NUMERALES = (window.DET_NUMERALES || []).map(([frase, respuesta, tipo]) => ({ frase, respuesta, tipo }));
   const FRASES = (window.DET_FRASES || []).map((frase, id) => {
     const tokens = [];
     const patron = /\[([^\]]+)\]\{([A-Z]+)(?:\|([^}]+))?\}|([\p{L}\p{M}]+)|([^\p{L}\p{M}\[]+)|(\[)/gu;
@@ -56,6 +72,7 @@
     $("hud").hidden = nombre !== "juego";
     $("progress").hidden = nombre !== "juego";
     $("btnSalir").hidden = nombre === "inicio";
+    $("btnSalir").textContent = nombre === "juego" ? "🚪 Abandonar ejercicio" : "🏠 Inicio";
     $("btnApps").hidden = nombre === "juego";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -102,16 +119,35 @@
   }
   function inicio() { pantalla("inicio"); pintarRecord(); pintarProgreso(); }
   function empezar() {
-    juego = { ronda: 0, puntos: 0, racha: 0, mejorRacha: 0, perfectas: 0, usadas: new Set(), ultimoModo: null, stats: {}, comprobado: false };
+    juego = { ronda: 0, puntos: 0, racha: 0, mejorRacha: 0, perfectas: 0, usadas: new Set(), numeros: new Set(), ultimoModo: null, stats: {}, comprobado: false };
     pantalla("juego"); siguiente();
   }
-  function pintarFrase(frase, interactiva, foco) {
-    const caja = $("frase");
+  const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+  const igualar = (texto, modelo) => (modelo.charAt(0) !== modelo.charAt(0).toLowerCase() ? mayuscula(texto) : texto);
+  const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function indiceSiguiente(frase, indice) {
+    let j = indice + 1;
+    while (frase.tokens[j] && !frase.tokens[j].palabra && /^\s+$/.test(frase.tokens[j].texto)) j++;
+    return frase.tokens[j] && frase.tokens[j].palabra ? j : -1;
+  }
+  function contexto(frase, indice) {
+    const j = indiceSiguiente(frase, indice);
+    return j < 0 ? frase.tokens[indice].texto : `${frase.tokens[indice].texto} ${frase.tokens[j].texto}`;
+  }
+  function candidatoHueco(frase, cat) {
+    return frase.tokens.findIndex((token, indice) => {
+      if (token.cat !== cat || token.nota || !FAMILIA_DE.has(token.texto.toLowerCase())) return false;
+      const j = indiceSiguiente(frase, indice);
+      return j >= 0 && !AMBIGUOS.has(frase.tokens[j].texto.toLowerCase());
+    });
+  }
+  function pintarFrase(frase, interactiva, foco, clase, sustituciones) {
+    const caja = $("frase"), focos = [].concat(foco ?? []);
     caja.replaceChildren();
     frase.tokens.forEach((token, indice) => {
       if (!token.palabra) { caja.append(document.createTextNode(token.texto)); return; }
-      const palabra = el(interactiva ? "button" : "span", "w", token.texto);
-      if (indice === foco) palabra.classList.add("foco");
+      const palabra = el(interactiva ? "button" : "span", "w", sustituciones && sustituciones[indice] != null ? sustituciones[indice] : token.texto);
+      if (focos.includes(indice)) palabra.classList.add(clase || "foco");
       if (interactiva) {
         palabra.type = "button"; palabra.classList.add("clic"); palabra.setAttribute("aria-pressed", "false");
         palabra.addEventListener("click", () => {
@@ -138,57 +174,93 @@
     });
     $("zonaExtra").append(contenedor);
   }
-  function pintarClasificacion(ej) {
-    $("frase").hidden = true;
+  function pintarSelectores(items) {
     const grupo = el("div", "clasificacion");
-    ej.items.forEach((item, indice) => {
-      const fila = el("div", "clasificacion-fila"), etiqueta = el("label");
-      const frase = item.frase.tokens.map((token) => token.texto).join("");
-      const seleccion = el("select");
-      seleccion.id = `clasificacion-${indice}`;
+    items.forEach((item, indice) => {
+      const fila = el("div", "clasificacion-fila"), etiqueta = el("label"), seleccion = el("select");
+      seleccion.id = `selector-${indice}`;
       etiqueta.htmlFor = seleccion.id;
-      etiqueta.textContent = `${frase} ¿Qué tipo es «${item.token.texto}»?`;
-      seleccion.append(el("option", null, "Elige un tipo"));
-      seleccion.firstChild.value = "";
-      CLAVES.forEach((clave) => { const opcion = el("option", null, CATS[clave][0]); opcion.value = clave; seleccion.append(opcion); });
-      seleccion.addEventListener("change", () => { $("btnComprobar").disabled = ej.items.some((otro) => !otro.control.value); });
+      etiqueta.textContent = item.etiqueta;
+      const vacia = el("option", null, "Elige una opción");
+      vacia.value = ""; seleccion.append(vacia);
+      item.opciones.forEach(([valor, texto]) => { const opcion = el("option", null, texto); opcion.value = valor; seleccion.append(opcion); });
+      seleccion.addEventListener("change", () => { $("btnComprobar").disabled = items.some((otro) => !otro.control.value); });
       item.control = seleccion;
       fila.append(etiqueta, seleccion); grupo.append(fila);
     });
     $("zonaExtra").append(grupo);
+  }
+  function objetivos(frase, filtro, maximo) {
+    return frase.tokens.map((token, indice) => ({ token, indice })).filter(({ token }) => filtro(token)).slice(0, maximo);
   }
   function siguiente() {
     if (juego.ronda >= rondas) return terminar();
     juego.ronda++; juego.comprobado = false;
     const cat = elegirCategoria(), frase = elegirFrase(cat);
     if (!frase) { $("instruccion").textContent = "No hay frases disponibles para esta misión."; $("btnComprobar").disabled = true; return; }
-    const posibles = ["selecciona"];
-    if (cat === "art" || cat === "num") posibles.push("subtipo");
-    if (tema === "todo") posibles.push("tipo", "clasifica");
+    const hueco = candidatoHueco(frase, cat), posibles = ["selecciona"];
+    if (SUBTIPOS[cat]) posibles.push("subtipo");
+    if (cat === "num" && NUMERALES.length) posibles.push("escribe");
+    if (hueco >= 0) posibles.push("hueco");
+    if (tema === "todo") posibles.push("tipo", "clasifica", "analiza");
     const modos = posibles.filter((modo) => modo !== juego.ultimoModo), modo = azar(modos.length ? modos : posibles);
     juego.ultimoModo = modo;
     const indice = frase.tokens.findIndex((token) => token.cat === cat), token = frase.tokens[indice];
     juego.ej = { cat, frase, modo, indice, token, seleccion: new Set(), respuesta: null };
     $("zonaExtra").replaceChildren(); $("frase").hidden = false; $("feedback").hidden = true; $("btnComprobar").hidden = false; $("btnComprobar").disabled = true; $("btnSiguiente").hidden = true;
-    $("modo").className = `modo m-${modo === "selecciona" ? "selecciona" : "quepalabra"}`;
-    $("modo").textContent = { selecciona: "🔍 Busca y selecciona", tipo: "🤔 ¿Qué tipo es?", subtipo: "🗂️ Clasifica", clasifica: "🗂️ Gran clasificación" }[modo];
+    const ej = juego.ej;
+    if (modo === "hueco") {
+      ej.indice = hueco; ej.token = frase.tokens[hueco];
+      const familia = FAMILIA_DE.get(ej.token.texto.toLowerCase());
+      ej.correcta = ej.token.texto.toLowerCase();
+      ej.variante = familia.length >= 3 && Math.random() < 0.5 ? "error" : "hueco";
+      ej.erronea = ej.variante === "error" ? azar(familia.filter((forma) => forma !== ej.correcta)) : null;
+    }
+    $("modo").className = `modo m-${modo}`;
+    $("modo").textContent = { selecciona: "🔍 Busca y selecciona", tipo: "🤔 ¿Qué tipo es?", subtipo: "🗂️ Clasifica", clasifica: "🗂️ Gran clasificación", analiza: "🧩 Analiza la frase", hueco: ej.variante === "error" ? "🔧 Corrige la concordancia" : "✏️ Completa el hueco", escribe: "⌨️ Escribe el numeral" }[modo];
     if (modo === "selecciona") {
       $("instruccion").textContent = `Selecciona todos los ${CATS[cat][0].toLowerCase()} de la frase.${cat === "art" ? " En «al» y «del», marca la palabra completa." : ""}`;
       pintarFrase(frase, true, null);
     } else if (modo === "clasifica") {
       const otras = CLAVES.filter((clave) => clave !== cat).sort(() => Math.random() - 0.5).slice(0, 2);
-      juego.ej.items = [cat, ...otras].map((clave, posicion) => {
-        const elegida = posicion === 0 ? frase : elegirFrase(clave);
-        return { cat: clave, frase: elegida, token: elegida.tokens.find((palabra) => palabra.cat === clave) };
+      ej.items = [cat, ...otras].map((clave, posicion) => {
+        const elegida = posicion === 0 ? frase : elegirFrase(clave), palabra = elegida.tokens.find((t) => t.cat === clave);
+        return { cat: clave, correcta: clave, token: palabra, opciones: OPC_CATS, etiqueta: `${elegida.tokens.map((t) => t.texto).join("")} ¿Qué tipo es «${palabra.texto}»?`, solucion: `«${palabra.texto}»: ${CATS[clave][0].toLowerCase()}` };
       });
+      $("frase").hidden = true;
       $("instruccion").textContent = "Elige el tipo de cada determinante.";
-      pintarClasificacion(juego.ej);
+      pintarSelectores(ej.items);
+    } else if (modo === "analiza") {
+      const lista = objetivos(frase, (t) => t.cat, 5);
+      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat: palabra.cat, correcta: palabra.cat, token: palabra, opciones: OPC_CATS, etiqueta: `«${contexto(frase, i)}»`, solucion: `«${palabra.texto}»: ${CATS[palabra.cat][0].toLowerCase()}${palabra.sub ? ` (${palabra.sub})` : ""}` }));
+      $("instruccion").textContent = "Esta frase tiene varios determinantes. Elige el tipo de cada uno.";
+      pintarFrase(frase, false, lista.map(({ indice: i }) => i), "marca");
+      pintarSelectores(ej.items);
+    } else if (modo === "subtipo") {
+      const lista = objetivos(frase, (t) => t.cat === cat && t.sub, 4);
+      ej.items = lista.map(({ token: palabra, indice: i }) => ({ cat, correcta: palabra.sub, token: palabra, opciones: SUBTIPOS[cat], etiqueta: `«${contexto(frase, i)}»`, solucion: `«${palabra.texto}»: ${palabra.sub}` }));
+      $("instruccion").textContent = `Elige el tipo de cada ${cat === "art" ? "artículo" : "numeral"} marcado.`;
+      pintarFrase(frase, false, lista.map(({ indice: i }) => i), "marca");
+      pintarSelectores(ej.items);
+    } else if (modo === "hueco") {
+      const sustituciones = { [ej.indice]: ej.variante === "error" ? igualar(ej.erronea, ej.token.texto) : "______" };
+      $("instruccion").textContent = ej.variante === "error" ? "Hay un error de concordancia en la palabra resaltada. ¿Cómo se escribe bien?" : "Elige la forma que completa la frase y concuerda con el sustantivo.";
+      pintarFrase(frase, false, ej.indice, "foco", sustituciones);
+      pintarOpciones(FAMILIA_DE.get(ej.correcta).filter((forma) => forma !== ej.erronea).map((forma) => [forma, igualar(forma, ej.token.texto)]));
+    } else if (modo === "escribe") {
+      const libres = NUMERALES.filter((item, i) => !juego.numeros.has(i)), item = azar(libres.length ? libres : NUMERALES);
+      juego.numeros.add(NUMERALES.indexOf(item)); ej.item = item;
+      $("instruccion").textContent = "Escribe con letras el numeral que falta. La cifra está entre paréntesis.";
+      $("frase").replaceChildren(); $("frase").textContent = item.frase.replace("___", "______");
+      const entrada = el("input", "entrada-texto");
+      entrada.type = "text"; entrada.autocomplete = "off"; entrada.spellcheck = false; entrada.setAttribute("autocapitalize", "off"); entrada.setAttribute("aria-label", "Numeral escrito con letras");
+      entrada.addEventListener("input", () => { $("btnComprobar").disabled = !entrada.value.trim(); });
+      entrada.addEventListener("keydown", (evento) => { if (evento.key === "Enter" && !$("btnComprobar").disabled) comprobar(); });
+      ej.entrada = entrada; $("zonaExtra").append(entrada); entrada.focus();
     } else {
-      const pregunta = token.nota && /^(al|del)$/i.test(token.texto) ? `contiene «${token.texto}»` : `es «${token.texto}»`;
-      $("instruccion").textContent = modo === "tipo" ? `¿Qué tipo de determinante ${pregunta} en esta frase?` : `¿Qué tipo de ${cat === "art" ? "artículo" : "numeral"} ${pregunta}?`;
+      $("instruccion").textContent = `¿Qué tipo de determinante es «${token.texto}» en esta frase?`;
       pintarFrase(frase, false, indice);
-      const lista = modo === "tipo" ? CLAVES.map((clave) => [clave, CATS[clave][0]]) : cat === "art" ? [["determinado", "Determinado"], ["indeterminado", "Indeterminado"]] : [["cardinal", "Cardinal"], ["ordinal", "Ordinal"]];
-      pintarOpciones(lista);
+      pintarOpciones(OPC_CATS);
     }
     hud();
   }
@@ -202,7 +274,7 @@
     if (!juego || juego.comprobado) return;
     juego.comprobado = true;
     const ej = juego.ej;
-    let aciertos = 0, errores = 0, omitidos = 0;
+    let aciertos = 0, errores = 0, omitidos = 0, solucion = "", notas = [];
     if (ej.modo === "selecciona") {
       ej.frase.tokens.forEach((token, indice) => {
         if (!token.palabra) return;
@@ -212,19 +284,39 @@
         else if (marcada) { errores++; token.elemento.classList.add("ko"); anotar(ej.cat, false); }
         else if (correcta) { omitidos++; token.elemento.classList.add("miss"); anotar(ej.cat, false); }
       });
-    } else if (ej.modo === "clasifica") {
+      const marcadas = ej.frase.tokens.filter((token) => token.cat === ej.cat);
+      solucion = marcadas.map((token) => `«${token.texto}»${token.sub ? ` (${token.sub})` : ""}`).join(", ");
+      notas = marcadas.map((token) => token.nota);
+    } else if (ej.items) {
       ej.items.forEach((item) => {
-        const acierto = item.control.value === item.cat;
+        const acierto = item.control.value === item.correcta;
         if (acierto) aciertos++; else errores++;
         anotar(item.cat, acierto);
         item.control.disabled = true;
         item.control.classList.add(acierto ? "respuesta-ok" : "respuesta-ko");
       });
+      solucion = ej.items.map((item) => item.solucion).join("; ");
+      notas = ej.items.map((item) => item.token.nota);
+    } else if (ej.modo === "escribe") {
+      const dado = ej.entrada.value.trim().toLowerCase(), correcta = ej.item.respuesta, acierto = sinTildes(dado) === sinTildes(correcta);
+      if (acierto) aciertos++; else errores++;
+      anotar("num", acierto);
+      ej.entrada.disabled = true; ej.entrada.classList.add(acierto ? "respuesta-ok" : "respuesta-ko");
+      $("frase").textContent = ej.item.frase.replace("___", correcta);
+      solucion = `«${correcta}» (numeral ${ej.item.tipo})`;
+      if (acierto && dado !== correcta) notas = [`Se escribe «${correcta}», con su tilde.`];
     } else {
-      const correcta = ej.modo === "tipo" ? ej.cat : ej.token.sub, acierto = ej.respuesta === correcta;
+      const correcta = ej.modo === "tipo" ? ej.cat : ej.correcta, acierto = ej.respuesta === correcta;
       if (acierto) aciertos++; else errores++;
       anotar(ej.cat, acierto); ej.token.elemento.classList.remove("foco"); ej.token.elemento.classList.add(acierto ? "ok" : "ko");
       $("zonaExtra").querySelectorAll("button").forEach((boton) => { boton.disabled = true; });
+      if (ej.modo === "hueco") {
+        ej.token.elemento.textContent = ej.token.texto;
+        solucion = `«${ej.token.texto}» (concuerda con «${ej.frase.tokens[indiceSiguiente(ej.frase, ej.indice)].texto}»)`;
+      } else {
+        solucion = `«${ej.token.texto}»: ${CATS[ej.cat][0].toLowerCase()}${ej.token.sub ? ` (${ej.token.sub})` : ""}`;
+        notas = [ej.token.nota];
+      }
     }
     guardar("det_hist", hist);
     const perfecto = errores === 0 && omitidos === 0 && aciertos > 0, anterior = juego.puntos;
@@ -232,10 +324,8 @@
     juego.racha = perfecto ? juego.racha + 1 : 0; juego.mejorRacha = Math.max(juego.mejorRacha, juego.racha); if (perfecto) juego.perfectas++;
     const feedback = $("feedback"); feedback.className = `feedback ${perfecto ? "perfecto" : aciertos ? "casi" : "mal"}`;
     feedback.replaceChildren(el("div", "fb-head", perfecto ? "🎉 ¡Perfecto!" : "💡 Revisa la corrección"), el("div", "fb-stats", `✅ ${aciertos} aciertos · ❌ ${errores} errores${omitidos ? ` · ⚠️ ${omitidos} sin marcar` : ""} · ${juego.puntos - anterior >= 0 ? "+" : ""}${juego.puntos - anterior} puntos`));
-    const solucion = ej.modo === "clasifica" ? ej.items.map((item) => `«${item.token.texto}»: ${CATS[item.cat][0].toLowerCase()}`).join("; ") : ej.modo === "selecciona" ? ej.frase.tokens.filter((token) => token.cat === ej.cat).map((token) => `«${token.texto}»${token.sub ? ` (${token.sub})` : ""}`).join(", ") : `«${ej.token.texto}»: ${ej.token.sub || CATS[ej.cat][0].toLowerCase()}`;
     feedback.append(el("p", null, `Respuesta: ${solucion}.`));
-    const notas = ej.modo === "clasifica" ? ej.items.map((item) => item.token.nota).filter(Boolean) : ej.modo === "selecciona" ? ej.frase.tokens.filter((token) => token.cat === ej.cat && token.nota).map((token) => token.nota) : [ej.token.nota].filter(Boolean);
-    notas.forEach((nota) => feedback.append(el("p", null, `💡 ${nota}`)));
+    notas.filter(Boolean).forEach((nota) => feedback.append(el("p", null, `💡 ${nota}`)));
     feedback.hidden = false; $("btnComprobar").hidden = true;
     $("btnSiguiente").textContent = juego.ronda === rondas ? "Ver resultados 🏁" : "Siguiente frase →"; $("btnSiguiente").hidden = false; $("btnSiguiente").focus(); hud();
   }
@@ -256,7 +346,7 @@
     document.querySelectorAll(".ronda-btn").forEach((otro) => { const seleccionado = otro === boton; otro.classList.toggle("sel", seleccionado); otro.setAttribute("aria-pressed", String(seleccionado)); }); pintarRecord();
   }));
   $("btnEmpezar").addEventListener("click", empezar); $("btnComprobar").addEventListener("click", comprobar); $("btnSiguiente").addEventListener("click", siguiente);
-  $("btnSalir").addEventListener("click", () => { if ($("pantallaFin").hidden && !confirm("¿Quieres salir de la partida?")) return; inicio(); });
+  $("btnSalir").addEventListener("click", () => { if ($("pantallaFin").hidden && !confirm("¿Quieres abandonar el ejercicio? Perderás los puntos de esta partida.")) return; inicio(); });
   const dialogo = $("chuleta");
   $("btnChuleta").addEventListener("click", () => dialogo.showModal()); $("btnCerrarChuleta").addEventListener("click", () => dialogo.close());
   dialogo.addEventListener("click", (evento) => { if (evento.target === dialogo) dialogo.close(); });

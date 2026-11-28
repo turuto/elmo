@@ -235,6 +235,7 @@
     $("hud").hidden = nombre !== "juego";
     $("progress").hidden = nombre !== "juego";
     $("btnSalir").hidden = nombre === "inicio";
+    $("btnSalir").textContent = nombre === "juego" ? "🚪 Abandonar ejercicio" : "🏠 Inicio";
     $("btnApps").hidden = nombre === "juego"; // no salir a mitad de partida
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -700,7 +701,7 @@
   $("btnComprobar").addEventListener("click", comprobar);
   $("btnSiguiente").addEventListener("click", siguienteRonda);
   $("btnSalir").addEventListener("click", () => {
-    if (!$("pantallaJuego").hidden && !confirm("¿Seguro que quieres salir? Perderás la partida.")) return;
+    if (!$("pantallaJuego").hidden && !confirm("¿Quieres abandonar el ejercicio? Perderás la partida.")) return;
     irInicio();
   });
   const dlg = $("chuleta");
