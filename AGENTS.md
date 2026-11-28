@@ -4,21 +4,22 @@ Shared instructions for all coding agents (Claude Code, GitHub Copilot, etc.). `
 
 ## What this project is
 
-ELMO is a static subject-based practice site. Its active subject, Lengua, has five independent exercises:
+ELMO is a static subject-based practice site. Its active subject, Lengua, has five independent exercises, each in its own folder inside the subject folder (`lengua/<exercise>/`):
 
-- `adjetivos/` — adjective forms and degrees
-- `palabras-invariables/` — invariable word categories
-- `sustantivos/` — nouns
-- `determinantes/` — determiners
-- `homonimos/` — homophones and commonly confused words
+- `lengua/adjetivos/` — adjective forms and degrees
+- `lengua/palabras-invariables/` — invariable word categories
+- `lengua/sustantivos/` — nouns
+- `lengua/determinantes/` — determiners
+- `lengua/homonimos/` — homophones and commonly confused words
 
 ## Architecture and conventions
 
 - The site uses plain HTML, CSS, and browser JavaScript. There is no package manager, build step, or framework.
 - Each exercise directory contains its own `index.html`, `styles.css`, `datos.js`, and `app.js`. Keep exercise-specific behavior and styles in that directory.
 - Each exercise page loads `datos.js` before `app.js`. The data file exposes its data on `window` (for example, `ADJ_FRASES`, `FRASES_RAW`, `SUST_NOMBRES`, or `DET_FRASES`); preserve the names and data shapes expected by the corresponding app.
-  - `determinantes/datos.js` writes sentences as `[palabra]{CÓDIGO}` (optional `{CÓDIGO|nota}`); every determiner in a sentence must be tagged or the answer check marks it wrong. Its «hueco/concordancia» mode relies on the `FAMILIAS` and `AMBIGUOS` lists in `app.js`, so avoid sentences where a tagged determiner has no following noun or the noun's gender is ambiguous. `DET_NUMERALES` feeds the «escribe el numeral» mode.
-- Data files may also declare top-level `const`s (for example the shared notes in `palabras-invariables/datos.js`) that `app.js` reads as globals; the exercises share no code with each other, so a change in one never needs to be mirrored in another unless it is a shared convention.
+  - `lengua/determinantes/datos.js` writes sentences as `[palabra]{CÓDIGO}` (optional `{CÓDIGO|nota}`); every determiner in a sentence must be tagged or the answer check marks it wrong. Its «hueco/concordancia» mode relies on the `FAMILIAS` and `AMBIGUOS` lists in `app.js`, so avoid sentences where a tagged determiner has no following noun or the noun's gender is ambiguous. `DET_NUMERALES` feeds the «escribe el numeral» mode.
+- Data files may also declare top-level `const`s (for example the shared notes in `lengua/palabras-invariables/datos.js`) that `app.js` reads as globals; the exercises share no code with each other, so a change in one never needs to be mirrored in another unless it is a shared convention.
+- Each subject owns a top-level folder (`lengua/`, and later e.g. `galego/`) with its own catalog `index.html` and its exercises as subfolders, so exercise names can repeat across subjects (for example a «poesía» in both Lengua and Lingua Galega). When adding a second subject, give `localStorage` keys a prefix that includes the subject (for example `len_poe_` and `gal_poe_`) so they never collide.
 - The root `index.html` is the subject selector; `lengua/index.html` lists the Lengua exercises. Exercise pages link back to the Lengua catalog, which links back to the subject selector. Keep these routes and their relative links in sync.
 - In `lengua/index.html`, order the exercise cards from newest to oldest so new exercises appear first and completed ones sit at the bottom.
 - Only Lengua is currently available. Show unavailable subjects as clearly labeled, visually muted native disabled controls rather than active links.
