@@ -12,6 +12,8 @@ ELMO is a static subject-based practice site. Its active subject, Lengua, has fi
 - `lengua/determinantes/` — determiners
 - `lengua/homonimos/` — homophones and commonly confused words
 
+The Social subject is also active, with one exercise: `social/mapa-espana/` — an SVG map of Spain (provinces and autonomous communities), asked both ways: write the name of a highlighted zone, or tap the named zone on the map. Its map geometry lives in `social/mapa-espana/datos.js` (`MAPA_VISTA`, `MAPA_COMUNIDADES`, `MAPA_PROVINCIAS`); zones must never carry their name in any attribute, since that would reveal the answer.
+
 ## Architecture and conventions
 
 - The site uses plain HTML, CSS, and browser JavaScript. There is no package manager, build step, or framework.
@@ -22,12 +24,12 @@ ELMO is a static subject-based practice site. Its active subject, Lengua, has fi
 - Each subject owns a top-level folder (`lengua/`, and later e.g. `galego/`) with its own catalog `index.html` and its exercises as subfolders, so exercise names can repeat across subjects (for example a «poesía» in both Lengua and Lingua Galega). When adding a second subject, give `localStorage` keys a prefix that includes the subject (for example `len_poe_` and `gal_poe_`) so they never collide.
 - The root `index.html` is the subject selector; `lengua/index.html` lists the Lengua exercises. Exercise pages link back to the Lengua catalog, which links back to the subject selector. Keep these routes and their relative links in sync.
 - In `lengua/index.html`, order the exercise cards from newest to oldest so new exercises appear first and completed ones sit at the bottom.
-- Only Lengua is currently available. Show unavailable subjects as clearly labeled, visually muted native disabled controls rather than active links.
+- Only Lengua and Social are currently available. Show unavailable subjects as clearly labeled, visually muted native disabled controls rather than active links.
 - Subject colors are Social red, Naturales green, Lingua Galega purple, Inglés orange, Matemáticas blue, and Lengua yellow. Keep each subject's main theme recognizable; exercise cards within a subject may use distinct colors.
 - User-facing content is in Spanish. Preserve the existing Spanish terminology, tone, and spelling.
 - Exercise progress and records are stored in browser `localStorage`; preserve existing keys when changing persistence behavior.
-  - Key prefixes: `pi_` (palabras-invariables), `adj_` (adjetivos), `sust_` (sustantivos), `det_` (determinantes), `hom_` (homonimos). Each exercise stores `<prefix>hist` (stats object) and `<prefix>record_<tema>_<rondas>` (best score).
-  - `lengua/index.html` reads `pi_hist`, `adj_hist`, `sust_hist`, `det_hist`, and `hom_hist` to render each card's progress summary, so changing the shape of any `hist` value requires updating the catalog too.
+  - Key prefixes: `pi_` (palabras-invariables), `adj_` (adjetivos), `sust_` (sustantivos), `det_` (determinantes), `hom_` (homonimos), `soc_map_` (social/mapa-espana). Each exercise stores `<prefix>hist` (stats object) and `<prefix>record_<tema>_<rondas>` (best score).
+  - `lengua/index.html` reads `pi_hist`, `adj_hist`, `sust_hist`, `det_hist`, and `hom_hist` to render each card's progress summary (`social/index.html` likewise reads `soc_map_hist`, whose keys are `prov` and `ccaa`), so changing the shape of any `hist` value requires updating the catalog too.
   - Storage access is always wrapped in `try/catch` (it can be unavailable); keep that pattern.
 - Keep usage data local to the browser. Do not add cookies, analytics, accounts, or remote transmission of usage data without an explicit decision. Existing pages load fonts from Google Fonts.
 - Keep the UI responsive and maintain the existing keyboard-accessible native HTML controls.
