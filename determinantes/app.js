@@ -217,7 +217,7 @@
       ej.erronea = ej.variante === "error" ? azar(familia.filter((forma) => forma !== ej.correcta)) : null;
     }
     $("modo").className = `modo m-${modo}`;
-    $("modo").textContent = { selecciona: "🔍 Busca y selecciona", tipo: "🤔 ¿Qué tipo es?", subtipo: "🗂️ Clasifica", clasifica: "🗂️ Gran clasificación", analiza: "🧩 Analiza la frase", hueco: ej.variante === "error" ? "🔧 Corrige la concordancia" : "✏️ Completa el hueco", escribe: "⌨️ Escribe el numeral" }[modo];
+    $("modo").textContent = { selecciona: "🔍 Busca y selecciona", tipo: "🤔 ¿Qué tipo es?", subtipo: "🗂️ Clasifica", clasifica: "🗂️ Gran clasificación", analiza: "🧩 Analiza la frase", hueco: ej.variante === "error" ? "🔧 Corrige la concordancia" : "✏️ Completa el hueco", escribe: "⌨️ Escribe el numeral con ayuda" }[modo];
     if (modo === "selecciona") {
       $("instruccion").textContent = `Selecciona todos los ${CATS[cat][0].toLowerCase()} de la frase.${cat === "art" ? " En «al» y «del», marca la palabra completa." : ""}`;
       pintarFrase(frase, true, null);
@@ -250,8 +250,16 @@
     } else if (modo === "escribe") {
       const libres = NUMERALES.filter((item, i) => !juego.numeros.has(i)), item = azar(libres.length ? libres : NUMERALES);
       juego.numeros.add(NUMERALES.indexOf(item)); ej.item = item;
-      $("instruccion").textContent = "Escribe con letras el numeral que falta. La cifra está entre paréntesis.";
+      $("instruccion").textContent = "Escribe con letras el numeral que falta. La cifra está entre paréntesis. Si quieres, pulsa una palabra de ayuda para copiarla.";
       $("frase").replaceChildren(); $("frase").textContent = item.frase.replace("___", "______");
+      const distractores = NUMERALES.filter((otro) => otro.tipo === item.tipo && otro.respuesta !== item.respuesta).map((otro) => otro.respuesta).sort(() => Math.random() - 0.5).slice(0, 2);
+      const ayuda = el("div", "ayuda fichas");
+      [item.respuesta, ...distractores].sort(() => Math.random() - 0.5).forEach((palabra) => {
+        const ficha = el("button", "ayuda-op"); ficha.type = "button"; ficha.append(el("b", null, palabra));
+        ficha.addEventListener("click", () => { if (juego.comprobado) return; ej.entrada.value = palabra; $("btnComprobar").disabled = false; ej.entrada.focus(); });
+        ayuda.append(ficha);
+      });
+      $("zonaExtra").append(ayuda);
       const entrada = el("input", "entrada-texto");
       entrada.type = "text"; entrada.autocomplete = "off"; entrada.spellcheck = false; entrada.setAttribute("autocapitalize", "off"); entrada.setAttribute("aria-label", "Numeral escrito con letras");
       entrada.addEventListener("input", () => { $("btnComprobar").disabled = !entrada.value.trim(); });
@@ -302,6 +310,7 @@
       if (acierto) aciertos++; else errores++;
       anotar("num", acierto);
       ej.entrada.disabled = true; ej.entrada.classList.add(acierto ? "respuesta-ok" : "respuesta-ko");
+      $("zonaExtra").querySelectorAll(".ayuda-op").forEach((boton) => { boton.disabled = true; });
       $("frase").textContent = ej.item.frase.replace("___", correcta);
       solucion = `«${correcta}» (numeral ${ej.item.tipo})`;
       if (acierto && dado !== correcta) notas = [`Se escribe «${correcta}», con su tilde.`];

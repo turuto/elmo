@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión: Homónimas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">👂</div><div><h1>Misión: Homónimas</h1><p>Suenan igual, se escriben distinto</p></div></div>
+  <div class="hud" id="hud" hidden><div class="pill pill-ronda"><span>Ronda</span><b id="hudRonda">1/10</b></div><div class="pill pill-puntos"><span>⭐ Puntos</span><b id="hudPuntos">0</b></div><div class="pill pill-racha"><span>🔥 Racha</span><b id="hudRacha">0</b></div></div>
+  <div class="top-actions"><a class="btn ghost" id="btnApps" href="../lengua/index.html" title="Volver a las misiones de Lengua">⬅ Misiones</a><button class="btn ghost" id="btnChuleta" type="button">📖 Chuleta</button><button class="btn ghost" id="btnSalir" type="button" hidden>🚪 Abandonar ejercicio</button></div>
+</header>
+<div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+<main>
+  <section id="pantallaInicio" class="screen"><div class="card hero">
+    <div class="hero-mascota" aria-hidden="true">🎧</div><h2>¡Prepárate para la misión!</h2>
+    <p class="lead">Las palabras <b>homónimas</b> suenan igual o se parecen mucho, pero significan cosas distintas: <i>vaca</i> y <i>baca</i>, <i>hola</i> y <i>ola</i>, <i>a ver</i> y <i>haber</i>. ¡Aprende a elegir la correcta!</p>
+    <h3 class="sub">Elige tu misión</h3>
+    <div class="temas" id="temas">
+      <button class="tema t-todo sel" data-topic="todo" type="button" aria-pressed="true"><span class="ti">🎲</span><b>Todo mezclado</b><small>¡El gran desafío!</small></button>
+      <button class="tema t-bv" data-topic="bv" type="button" aria-pressed="false"><span class="ti">🅱️</span><b>b / v</b><small>vaca y baca, tubo y tuvo…</small></button>
+      <button class="tema t-h" data-topic="h" type="button" aria-pressed="false"><span class="ti">🔇</span><b>Con h y sin h</b><small>hola y ola, hecho y echo…</small></button>
+      <button class="tema t-ll" data-topic="ll" type="button" aria-pressed="false"><span class="ti">🔤</span><b>ll / y</b><small>valla, vaya y baya…</small></button>
+      <button class="tema t-conf" data-topic="conf" type="button" aria-pressed="false"><span class="ti">🧩</span><b>Se confunden</b><small>a ver y haber, hay, ahí y ay…</small></button>
+    </div>
+    <div class="progreso" id="progreso" hidden></div><h3 class="sub">¿Cuántas rondas?</h3>
+    <div class="rondas" id="rondas"><button class="ronda-btn" data-rondas="5" type="button" aria-pressed="false"><b>5</b><small>Rápida</small></button><button class="ronda-btn sel" data-rondas="10" type="button" aria-pressed="true"><b>10</b><small>Normal</small></button><button class="ronda-btn" data-rondas="15" type="button" aria-pressed="false"><b>15</b><small>Larga</small></button><button class="ronda-btn" data-rondas="20" type="button" aria-pressed="false"><b>20</b><small>Experto</small></button><button class="ronda-btn" data-rondas="30" type="button" aria-pressed="false"><b>30</b><small>Maratón</small></button></div>
+    <div class="reglas"><div><span class="rb ok">+10</span> por cada acierto</div><div><span class="rb ko">−3</span> por cada error</div><div><span class="rb star">+5</span> si está perfecto</div></div>
+    <button class="btn primary big" id="btnEmpezar" type="button">¡Empezar la misión! 🚀</button><p class="record" id="record"></p>
+  </div></section>
+  <section id="pantallaJuego" class="screen" hidden><div class="card juego"><div class="modo" id="modo"></div><p class="instruccion" id="instruccion"></p><div class="frase" id="frase"></div><div id="zonaExtra"></div><div class="feedback" id="feedback" role="status" hidden></div><div class="acciones"><button class="btn primary" id="btnComprobar" type="button" disabled>✔ Comprobar</button><button class="btn secondary" id="btnSiguiente" type="button" hidden>Siguiente →</button></div></div></section>
+  <section id="pantallaFin" class="screen" hidden><div class="card fin" id="fin"></div></section>
+</main>
+<dialog id="chuleta" aria-labelledby="tituloChuleta"><div class="chuleta-head"><h2 id="tituloChuleta">📖 Chuleta de homónimas</h2><button class="btn ghost cerrar" id="btnCerrarChuleta" type="button" aria-label="Cerrar">✕</button></div><div class="chuleta-body">
+  <section class="ch ch-adv"><h3>👂 ¿Qué son las homónimas?</h3><p>Son palabras que suenan igual (<b>homófonas</b>) pero se escriben distinto y significan cosas diferentes: <i>hola</i> y <i>ola</i>. Para elegir bien, fíjate en el <b>sentido de la frase</b>.</p><p class="tip">💡 Si dudas, sustituye la palabra por una definición: «una <i>ola</i> del mar» es una onda de agua; «¡<i>hola</i>!» es un saludo.</p></section>
+  <section class="ch ch-prep"><h3>🅱️ b / v</h3><div class="ch-grid"><div><b>tubo</b> pieza hueca por la que pasa un líquido.</div><div><b>tuvo</b> verbo «tener».</div><div><b>bello</b> hermoso.</div><div><b>vello</b> pelo fino del cuerpo.</div><div><b>sabia</b> que sabe mucho.</div><div><b>savia</b> líquido de las plantas.</div></div></section>
+  <section class="ch ch-conj"><h3>🔇 Con h y sin h</h3><div class="ch-grid"><div><b>hecho</b> «he hecho los deberes».</div><div><b>echo</b> verbo «echar»: «echo sal».</div><div><b>asta</b> palo de la bandera.</div><div><b>hasta</b> indica un límite.</div><div><b>haya</b> árbol, o verbo «haber».</div><div><b>halla</b> verbo «hallar»: encuentra.</div></div></section>
+  <section class="ch ch-int"><h3>🔤 ll / y</h3><div class="ch-grid"><div><b>valla</b> cerca o muro.</div><div><b>vaya</b> verbo «ir».</div><div><b>baya</b> fruto pequeño y carnoso.</div><div><b>cayó</b> verbo «caer».</div><div><b>calló</b> verbo «callar».</div><div><b>raya / ralla</b> línea · verbo «rallar».</div></div></section>
+  <section class="ch ch-adv"><h3>🧩 Se confunden</h3><div class="ch-grid"><div><b>a ver</b> mirar o comprobar.</div><div><b>haber</b> verbo: «debería haber ido».</div><div><b>hay</b> existe: «hay pan».</div><div><b>ahí</b> lugar: «déjalo ahí».</div><div><b>ay</b> dolor o sorpresa.</div><div><b>sino / si no</b> «no A, sino B» · «si no estudias…».</div><div><b>porque</b> causa · <b>por qué</b> pregunta · <b>porqué</b> motivo.</div><div><b>también / tan bien</b> «además» · «muy bien».</div></div><p class="tip">💡 Las palabras con tilde diacrítica cambian de significado: <i>sé</i> (saber) y <i>se</i> (pronombre); <i>té</i> (infusión) y <i>te</i> (pronombre).</p></section>
+</div></dialog>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

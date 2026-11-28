@@ -65,6 +65,7 @@
   .a-sus{--c:#2563eb;--c2:#06b6d4}
   .a-adj{--c:#f97316;--c2:#eab308}
   .a-det{--c:#059669;--c2:#84cc16}
+  .a-hom{--c:#e11d48;--c2:#fb923c}
   footer{text-align:center;color:var(--ink);font-weight:700;margin-top:34px;opacity:.85}
   @media (max-width:600px){h1{font-size:36px}.apps{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -80,35 +81,27 @@
   </header>
 
   <div class="apps">
-    <!-- App disponible -->
-    <a class="app a-inv" href="../palabras-invariables/index.html">
-      <div class="app-top">
-        <span class="app-icono">🧩</span>
-        <h2>Palabras invariables</h2>
-      </div>
+    <!-- Orden: las misiones más nuevas primero; las superadas van al final -->
+    <a class="app a-hom" href="../homonimos/index.html">
+      <div class="app-top"><span class="app-icono">👂</span><h2>Homónimas</h2></div>
       <div class="app-body">
-        <p>Caza las palabras que nunca cambian y descubre de qué tipo son.</p>
-        <div class="chips"><span>Adverbios</span><span>Preposiciones</span><span>Conjunciones</span><span>Interjecciones</span></div>
-        <div class="estado" id="estadoInv" hidden></div>
+        <p>Palabras que suenan igual pero se escriben distinto: ¡elige la correcta!</p>
+        <div class="chips"><span>b / v</span><span>Con h y sin h</span><span>ll / y</span><span>Se confunden</span></div>
+        <div class="estado" id="estadoHom" hidden></div>
         <span class="boton">¡Jugar! 🚀</span>
       </div>
     </a>
 
-    <!-- App disponible -->
-    <a class="app a-adj" href="../adjetivos/index.html">
-      <div class="app-top">
-        <span class="app-icono">🎨</span>
-        <h2>Adjetivos</h2>
-      </div>
+    <a class="app a-det" href="../determinantes/index.html">
+      <div class="app-top"><span class="app-icono">🔎</span><h2>Determinantes</h2></div>
       <div class="app-body">
-        <p>Descubre cómo son las cosas: grados, apócope, género y número.</p>
-        <div class="chips"><span>Grados</span><span>Comparativos</span><span>Superlativos</span><span>Apócope</span><span>Género y número</span></div>
-        <div class="estado" id="estadoAdj" hidden></div>
+        <p>Descubre las palabras que acompañan y precisan a los sustantivos.</p>
+        <div class="chips"><span>Artículos</span><span>Demostrativos</span><span>Posesivos</span><span>Numerales</span><span>Indefinidos</span><span>Interrogativos y exclamativos</span><span>Relativos</span></div>
+        <div class="estado" id="estadoDet" hidden></div>
         <span class="boton">¡Jugar! 🚀</span>
       </div>
     </a>
 
-    <!-- App disponible -->
     <a class="app a-sus" href="../sustantivos/index.html">
       <div class="app-top">
         <span class="app-icono">📦</span>
@@ -122,12 +115,28 @@
       </div>
     </a>
 
-    <a class="app a-det" href="../determinantes/index.html">
-      <div class="app-top"><span class="app-icono">🔎</span><h2>Determinantes</h2></div>
+    <a class="app a-adj" href="../adjetivos/index.html">
+      <div class="app-top">
+        <span class="app-icono">🎨</span>
+        <h2>Adjetivos</h2>
+      </div>
       <div class="app-body">
-        <p>Descubre las palabras que acompañan y precisan a los sustantivos.</p>
-        <div class="chips"><span>Artículos</span><span>Demostrativos</span><span>Posesivos</span><span>Numerales</span><span>Indefinidos</span><span>Interrogativos y exclamativos</span><span>Relativos</span></div>
-        <div class="estado" id="estadoDet" hidden></div>
+        <p>Descubre cómo son las cosas: grados, apócope, género y número.</p>
+        <div class="chips"><span>Grados</span><span>Comparativos</span><span>Superlativos</span><span>Apócope</span><span>Género y número</span></div>
+        <div class="estado" id="estadoAdj" hidden></div>
+        <span class="boton">¡Jugar! 🚀</span>
+      </div>
+    </a>
+
+    <a class="app a-inv" href="../palabras-invariables/index.html">
+      <div class="app-top">
+        <span class="app-icono">🧩</span>
+        <h2>Palabras invariables</h2>
+      </div>
+      <div class="app-body">
+        <p>Caza las palabras que nunca cambian y descubre de qué tipo son.</p>
+        <div class="chips"><span>Adverbios</span><span>Preposiciones</span><span>Conjunciones</span><span>Interjecciones</span></div>
+        <div class="estado" id="estadoInv" hidden></div>
         <span class="boton">¡Jugar! 🚀</span>
       </div>
     </a>
@@ -166,6 +175,9 @@
   pintarEstado("estadoDet", leer("det_hist"), [
     ["artículos", ["art"]], ["demostrativos", ["dem"]], ["posesivos", ["pos"]],
     ["numerales", ["num"]], ["indefinidos", ["ind"]], ["interrogativos y exclamativos", ["int"]], ["relativos", ["rel"]],
+  ]);
+  pintarEstado("estadoHom", leer("hom_hist"), [
+    ["b / v", ["bv"]], ["con h y sin h", ["h"]], ["ll / y", ["ll"]], ["palabras que se confunden", ["conf"]],
   ]);
 </script>
 </body>
