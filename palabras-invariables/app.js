@@ -214,7 +214,7 @@
 
   /* ================= Estado ================= */
   let temaElegido = "todo";
-  let rondasElegidas = 10;
+  let rondasElegidas = 30;
   let S = null;
 
   function nuevaPartida() {
@@ -407,7 +407,7 @@
     selecciona(ex) {
       const que = ex.sub ? `adverbios de ${SUBS[ex.sub]}` : CATS[ex.cat].plural;
       $("instruccion").innerHTML =
-        `Haz clic en <b>todos</b> los <span class="objetivo obj-${ex.cat}">${CATS[ex.cat].icono} ${que}</span> de la frase. ` +
+        `Haz clic en <b>todos</b> los <span class="objetivo obj-${ex.cat}">${que}</span> de la frase. ` +
         `<small style="color:var(--ink-soft)">(Otro clic para desmarcar)</small>`;
       pintarFrase(ex, { clicable: true });
     },
@@ -436,7 +436,7 @@
     },
 
     clasificaAdv(ex) {
-      $("instruccion").innerHTML = `Arrastra cada <span class="objetivo obj-adv">🧭 adverbio</span> a su caja. <small style="color:var(--ink-soft)">(También puedes hacer clic en la palabra y luego en la caja)</small>`;
+      $("instruccion").innerHTML = `Arrastra cada <span class="objetivo obj-adv">adverbio</span> a su caja. <small style="color:var(--ink-soft)">(También puedes hacer clic en la palabra y luego en la caja)</small>`;
       pintarArrastre(ex);
     },
 

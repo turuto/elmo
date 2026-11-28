@@ -314,3 +314,5 @@ dialog#chuleta::backdrop{background:rgba(30,27,75,.55);backdrop-filter:blur(4px)
 .modo.m-transforma{background:linear-gradient(90deg,#eab308,#f97316)}
 .modo.m-apocope{background:linear-gradient(90deg,#14b8a6,#22c55e)}
 .modo.m-genero{background:linear-gradient(90deg,#ec4899,#a855f7)}
+
+.pozo-ej{font-size:14px;font-weight:800;padding:6px 10px;text-align:center;color:var(--ink-soft);background:#fff}

@@ -158,7 +158,7 @@
   }
 
   /* ================= Estado ================= */
-  let temaElegido = "todo", rondasElegidas = 10, S = null;
+  let temaElegido = "todo", rondasElegidas = 30, S = null;
   function nuevaPartida() {
     S = { tema: temaElegido, rondas: rondasElegidas, ronda: 0, puntos: 0, racha: 0, mejorRacha: 0, perfectas: 0,
       usadas: new Set(), ultimoModo: null, ex: null, comprobado: false, stats: {} };

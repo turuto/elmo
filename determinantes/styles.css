@@ -317,3 +317,16 @@ dialog#chuleta::backdrop{background:rgba(30,27,75,.55);backdrop-filter:blur(4px)
 .ayuda-op:disabled{cursor:default;opacity:.7}
 .ayuda.fichas{display:flex;flex-wrap:wrap;justify-content:center}
 .ayuda.fichas .ayuda-op{width:auto;align-items:center}
+
+/* Arrastrar con teclado y ejemplos en las cajas */
+.chip{border-width:3px;border-style:solid;border-color:#6366f1}
+button.chip{font-family:var(--font-title)}
+.chip:focus-visible,.pozo-h:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+button.pozo-h{width:100%;border:0;cursor:pointer}
+.pozo-ej{font-size:14px;font-weight:800;padding:6px 10px;text-align:center;color:var(--ink-soft);background:#fff}
+.pozos.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.pozos.n7{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.pozos.n7{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Categoría preguntada, resaltada en la instrucción */
+.instruccion .objetivo{padding:1px 12px;background:var(--c,#475569)}
+.obj-art{--c:#0369a1}.obj-dem{--c:#047857}.obj-pos{--c:#c2410c}.obj-num{--c:#6d28d9}.obj-ind{--c:#a16207}.obj-int{--c:#be185d}.obj-rel{--c:#0f766e}.obj-palabra{--c:#ea580c}

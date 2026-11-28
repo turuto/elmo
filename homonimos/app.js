@@ -20,7 +20,7 @@
   }
   function leer(clave, defecto) { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch (error) { return defecto; } }
   function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (error) { return; } }
-  let hist = leer("hom_hist", {}), tema = "todo", rondas = 10, juego = null;
+  let hist = leer("hom_hist", {}), tema = "todo", rondas = 30, juego = null;
   if (!hist || typeof hist !== "object" || Array.isArray(hist)) hist = {};
 
   function nivel(clave) {
