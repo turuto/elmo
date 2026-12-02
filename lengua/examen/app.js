@@ -50,12 +50,26 @@
     }
     return elegidas;
   }
+  // Elige frases de determinantes procurando que el simulacro incluya todas las categorías.
+  // Cada paso toma la frase que aporta más categorías nuevas, dando más peso a las más escasas.
   function elegirFrasesDet(cantidad) {
-    const buenas = FRASES_DET.filter((frase) => {
-      const cats = frase.tokens.filter((token) => token.cat).map((token) => token.cat);
-      return cats.length >= 3 && cats.length <= 5 && new Set(cats).size >= 2;
+    const categorias = (frase) => new Set(frase.tokens.filter((token) => token.cat).map((token) => token.cat));
+    const buenas = FRASES_DET.map((frase) => ({ frase, cats: categorias(frase) })).filter(({ frase, cats }) => {
+      const total = frase.tokens.filter((token) => token.cat).length;
+      return total >= 3 && total <= 5 && cats.size >= 2;
     });
-    return barajar(buenas).slice(0, cantidad);
+    const frecuencia = {};
+    buenas.forEach(({ cats }) => cats.forEach((cat) => { frecuencia[cat] = (frecuencia[cat] || 0) + 1; }));
+    const cubiertas = new Set(), elegidas = [];
+    let disponibles = barajar(buenas);
+    while (elegidas.length < cantidad && disponibles.length) {
+      const puntuar = ({ cats }) => [...cats].reduce((suma, cat) => suma + (cubiertas.has(cat) ? 0 : 1 / frecuencia[cat]), 0);
+      const mejor = disponibles.reduce((actual, candidata) => (puntuar(candidata) > puntuar(actual) ? candidata : actual));
+      elegidas.push(mejor);
+      mejor.cats.forEach((cat) => cubiertas.add(cat));
+      disponibles = disponibles.filter((otra) => otra !== mejor);
+    }
+    return barajar(elegidas).map(({ frase }) => frase);
   }
 
   /* ---------- Parte 1 y 2: rodear la opción correcta ---------- */
