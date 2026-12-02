@@ -4,13 +4,14 @@ Shared instructions for all coding agents (Claude Code, GitHub Copilot, etc.). `
 
 ## What this project is
 
-ELMO is a static subject-based practice site. Its active subject, Lengua, has five independent exercises, each in its own folder inside the subject folder (`lengua/<exercise>/`):
+ELMO is a static subject-based practice site. Its active subject, Lengua, has six independent exercises, each in its own folder inside the subject folder (`lengua/<exercise>/`):
 
 - `lengua/adjetivos/` — adjective forms and degrees
 - `lengua/palabras-invariables/` — invariable word categories
 - `lengua/sustantivos/` — nouns
 - `lengua/determinantes/` — determiners
 - `lengua/homonimos/` — homophones and commonly confused words
+- `lengua/examen/` — exam simulator (b/v, commonly confused words, determiners); it holds copies of the data from `homonimos` and `determinantes`, graded only on submit, and stores marks in `exa_notas`
 
 The Social subject is also active, with one exercise: `social/mapa-espana/` — an SVG map of Spain (provinces and autonomous communities), asked both ways: write the name of a highlighted zone, or tap the named zone on the map. Its map geometry lives in `social/mapa-espana/datos.js` (`MAPA_VISTA`, `MAPA_COMUNIDADES`, `MAPA_PROVINCIAS`); zones must never carry their name in any attribute, since that would reveal the answer.
 
