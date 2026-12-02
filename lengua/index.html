@@ -66,6 +66,7 @@
   .a-adj{--c:#f97316;--c2:#eab308}
   .a-det{--c:#059669;--c2:#84cc16}
   .a-hom{--c:#e11d48;--c2:#fb923c}
+  .a-exa{--c:#334155;--c2:#0ea5e9}
   footer{text-align:center;color:var(--ink);font-weight:700;margin-top:34px;opacity:.85}
   @media (max-width:600px){h1{font-size:36px}.apps{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -82,6 +83,16 @@
 
   <div class="apps">
     <!-- Orden: las misiones más nuevas primero; las superadas van al final -->
+    <a class="app a-exa" href="examen/index.html">
+      <div class="app-top"><span class="app-icono">📝</span><h2>Simulacro de examen</h2></div>
+      <div class="app-body">
+        <p>Practica como en un examen de verdad: se corrige al entregar.</p>
+        <div class="chips"><span>b / v</span><span>Palabras que se confunden</span><span>Determinantes</span></div>
+        <div class="estado" id="estadoExa" hidden></div>
+        <span class="boton">¡Empezar! 🚀</span>
+      </div>
+    </a>
+
     <a class="app a-hom" href="homonimos/index.html">
       <div class="app-top"><span class="app-icono">👂</span><h2>Homónimas</h2></div>
       <div class="app-body">
@@ -176,6 +187,15 @@
     ["artículos", ["art"]], ["demostrativos", ["dem"]], ["posesivos", ["pos"]],
     ["numerales", ["num"]], ["indefinidos", ["ind"]], ["interrogativos y exclamativos", ["int"]], ["relativos", ["rel"]],
   ]);
+  (function () {
+    let notas = [];
+    try { notas = JSON.parse(localStorage.getItem("exa_notas")) || []; } catch (e) { notas = []; }
+    if (!Array.isArray(notas) || !notas.length) return;
+    const fmt = (n) => Number(n).toFixed(1).replace(".", ",");
+    const e = document.getElementById("estadoExa");
+    e.hidden = false; e.className = "estado nada";
+    e.textContent = "📈 Última nota: " + fmt(notas[notas.length - 1].nota) + " · Mejor: " + fmt(Math.max(...notas.map((x) => x.nota)));
+  })();
   pintarEstado("estadoHom", leer("hom_hist"), [
     ["b / v", ["bv"]], ["con h y sin h", ["h"]], ["ll / y", ["ll"]], ["palabras que se confunden", ["conf"]],
   ]);
