@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión: Tipos de oracións</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">💬</div>
+    <div>
+      <h1>Misión: Tipos de oracións</h1>
+      <p>Enunciativas · Interrogativas · Exclamativas · Imperativas · Dúbida e desexo</p>
+    </div>
+  </div>
+  <div class="hud" id="hud" hidden>
+    <div class="pill pill-ronda"><span>Rolda</span><b id="hudRonda">1/30</b></div>
+    <div class="pill pill-puntos" id="pillPuntos"><span>⭐ Puntos</span><b id="hudPuntos">0</b></div>
+    <div class="pill pill-racha"><span>🔥 Serie</span><b id="hudRacha">0</b></div>
+  </div>
+  <div class="top-actions">
+    <a class="btn ghost" id="btnApps" href="../index.html" title="Volver ás misións de Lingua Galega">⬅ Misións</a>
+    <button class="btn ghost" id="btnChuleta">📖 Resumo</button>
+    <button class="btn ghost" id="btnSalir" hidden>🚪 Abandonar exercicio</button>
+  </div>
+</header>
+<div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+
+<main>
+  <!-- ============ INICIO ============ -->
+  <section id="pantallaInicio" class="screen">
+    <div class="card hero">
+      <div class="hero-mascota" aria-hidden="true">🗣️</div>
+      <h2>Prepárate para a misión!</h2>
+      <p class="lead">Cada oración di algo distinto: <b>conta</b>, <b>pregunta</b>, <b>exclama</b>, <b>ordena</b>, <b>dubida</b> ou <b>desexa</b>. Saberás descubrir de que tipo é?</p>
+      <h3 class="sub">Escolle a túa misión</h3>
+      <div class="temas temas-4" id="temas">
+        <button class="tema t-todo sel" data-topic="todo"><span class="ti">🎲</span><b>Todo mesturado</b><small>O gran desafío!</small></button>
+        <button class="tema t-basicas" data-topic="basicas"><span class="ti">💬</span><b>As catro básicas</b><small>conta · pregunta · exclama · ordena</small></button>
+        <button class="tema t-dd" data-topic="dd"><span class="ti">🤔</span><b>Dúbida e desexo</b><small>quizais · oxalá</small></button>
+        <button class="tema t-pol" data-topic="pol"><span class="ti">➕</span><b>Afirmativas e negativas</b><small>si · non</small></button>
+      </div>
+      <div class="progreso" id="progreso" hidden></div>
+      <h3 class="sub">Cantas roldas?</h3>
+      <div class="rondas" id="rondas">
+        <button class="ronda-btn" data-rondas="5"><b>5</b><small>Rápida</small></button>
+        <button class="ronda-btn" data-rondas="10"><b>10</b><small>Normal</small></button>
+        <button class="ronda-btn" data-rondas="15"><b>15</b><small>Larga</small></button>
+        <button class="ronda-btn" data-rondas="20"><b>20</b><small>Experto</small></button>
+        <button class="ronda-btn sel" data-rondas="30"><b>30</b><small>Maratón</small></button>
+      </div>
+      <div class="reglas">
+        <div><span class="rb ok">+10</span> por cada acerto</div>
+        <div><span class="rb ko">−3</span> por cada erro</div>
+        <div><span class="rb star">+5</span> se está perfecto</div>
+      </div>
+      <button class="btn primary big" id="btnEmpezar">Comezar a misión! 🚀</button>
+      <p class="record" id="record"></p>
+    </div>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section id="pantallaJuego" class="screen" hidden>
+    <div class="card juego" id="cardJuego">
+      <div class="modo" id="modo"></div>
+      <p class="instruccion" id="instruccion"></p>
+      <div class="frase" id="frase"></div>
+      <div id="zonaExtra"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="acciones">
+        <button class="btn primary" id="btnComprobar" disabled>✔ Comprobar</button>
+        <button class="btn secondary" id="btnSiguiente" hidden>Seguinte →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIN ============ -->
+  <section id="pantallaFin" class="screen" hidden>
+    <div class="card fin" id="fin"></div>
+  </section>
+</main>
+
+<!-- ============ CHULETA ============ -->
+<dialog id="chuleta">
+  <div class="chuleta-head">
+    <h2>📖 Resumo dos tipos de oracións</h2>
+    <button class="btn ghost cerrar" id="btnCerrarChuleta" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="chuleta-body">
+    <section class="ch ch-ENU">
+      <h3>📢 Enunciativa</h3>
+      <p>Conta ou informa de algo. Remata en punto.</p>
+      <p class="ejemplo">Hoxe fai sol no patio.</p>
+    </section>
+    <section class="ch ch-INT">
+      <h3>❓ Interrogativa</h3>
+      <p>Pregunta algo. Remata co signo <b>?</b></p>
+      <p class="ejemplo">A que hora sales do colexio?</p>
+    </section>
+    <section class="ch ch-EXC">
+      <h3>😮 Exclamativa</h3>
+      <p>Expresa unha emoción: sorpresa, ledicia, mágoa… Remata co signo <b>!</b></p>
+      <p class="ejemplo">Que bonito está o mar!</p>
+    </section>
+    <section class="ch ch-IMP">
+      <h3>👉 Imperativa</h3>
+      <p>Dá unha orde, pide algo, aconsella ou prohibe. O verbo está en imperativo. Pode rematar en punto ou levar <b>!</b></p>
+      <p class="ejemplo">Pecha a porta. · Non corras!</p>
+    </section>
+    <section class="ch ch-DUB">
+      <h3>🤔 Dubitativa</h3>
+      <p>Expresa dúbida ou probabilidade. Adoita levar <b>quizais, tal vez, posiblemente, probablemente, se cadra</b>.</p>
+      <p class="ejemplo">Quizais chegue tarde.</p>
+    </section>
+    <section class="ch ch-DES">
+      <h3>🌟 Desiderativa</h3>
+      <p>Expresa un desexo. Adoita comezar por <b>oxalá</b> ou por <b>que</b> + verbo.</p>
+      <p class="ejemplo">Oxalá gañe o meu equipo. · Que teñas sorte.</p>
+      <p class="tip">💡 Aínda que leve <b>!</b>, se di «oxalá» é un desexo.</p>
+    </section>
+    <section class="ch ch-POL">
+      <h3>➕ Afirmativa ou negativa</h3>
+      <div class="ch-grid">
+        <div><b>Afirmativa</b> Di que si. <i>A miña irmá estuda.</i></div>
+        <div><b>Negativa</b> Leva unha palabra negativa: <i>non, nunca, ninguén, nada, ningún, tampouco</i>.</div>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
