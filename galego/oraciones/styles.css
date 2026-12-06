@@ -341,3 +341,5 @@ body{background:linear-gradient(135deg,#0f766e 0%,#2563eb 50%,#7c3aed 100%);back
 @media (max-width:640px){
   .pozos.n2,.pozos.n3,.pozos.n4{grid-template-columns:1fr}
 }
+.pozos.n6{grid-template-columns:repeat(3,1fr)}
+@media (max-width:620px){.pozos.n6{grid-template-columns:repeat(2,1fr)}}
