@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión: Ser, estar e ir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">🚶</div>
+    <div>
+      <h1>Misión: Ser, estar e ir</h1>
+      <p>Presente · Pasado · Futuro</p>
+    </div>
+  </div>
+  <div class="hud" id="hud" hidden>
+    <div class="pill pill-ronda"><span>Rolda</span><b id="hudRonda">1/30</b></div>
+    <div class="pill pill-puntos" id="pillPuntos"><span>⭐ Puntos</span><b id="hudPuntos">0</b></div>
+    <div class="pill pill-racha"><span>🔥 Serie</span><b id="hudRacha">0</b></div>
+  </div>
+  <div class="top-actions">
+    <a class="btn ghost" id="btnApps" href="../index.html" title="Volver ás misións de Lingua Galega">⬅ Misións</a>
+    <button class="btn ghost" id="btnChuleta">📖 Resumo</button>
+    <button class="btn ghost" id="btnSalir" hidden>🚪 Abandonar exercicio</button>
+  </div>
+</header>
+<div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+
+<main>
+  <!-- ============ INICIO ============ -->
+  <section id="pantallaInicio" class="screen">
+    <div class="card hero">
+      <div class="hero-mascota" aria-hidden="true">🧭</div>
+      <h2>Prepárate para a misión!</h2>
+      <p class="lead">Os verbos <b>ser</b>, <b>estar</b> e <b>ir</b> cambian moito segundo o <b>tempo</b>: pasado, presente e futuro. Saberás conxugalos todos?</p>
+      <h3 class="sub">Escolle a túa misión</h3>
+      <div class="temas temas-6" id="temas">
+        <button class="tema t-todo sel" data-topic="todo"><span class="ti">🎲</span><b>Todo mesturado</b><small>O gran desafío!</small></button>
+        <button class="tema t-ser" data-topic="ser"><span class="ti">🪪</span><b>Ser</b><small>son · fun · era · serei</small></button>
+        <button class="tema t-estar" data-topic="estar"><span class="ti">📍</span><b>Estar</b><small>estou · estiven · estaba · estarei</small></button>
+        <button class="tema t-ir" data-topic="ir"><span class="ti">🚶</span><b>Ir</b><small>vou · fun · ía · irei</small></button>
+        <button class="tema t-se" data-topic="se"><span class="ti">⚖️</span><b>Ser ou estar?</b><small>é · está</small></button>
+        <button class="tema t-tempos" data-topic="tempos"><span class="ti">⏳</span><b>Pasado, presente e futuro</b><small>onte · hoxe · mañá</small></button>
+      </div>
+      <div class="progreso" id="progreso" hidden></div>
+      <h3 class="sub">Cantas roldas?</h3>
+      <div class="rondas" id="rondas">
+        <button class="ronda-btn" data-rondas="5"><b>5</b><small>Rápida</small></button>
+        <button class="ronda-btn" data-rondas="10"><b>10</b><small>Normal</small></button>
+        <button class="ronda-btn" data-rondas="15"><b>15</b><small>Larga</small></button>
+        <button class="ronda-btn" data-rondas="20"><b>20</b><small>Experto</small></button>
+        <button class="ronda-btn sel" data-rondas="30"><b>30</b><small>Maratón</small></button>
+      </div>
+      <div class="reglas">
+        <div><span class="rb ok">+10</span> por cada acerto</div>
+        <div><span class="rb ko">−3</span> por cada erro</div>
+        <div><span class="rb star">+5</span> se está perfecto</div>
+      </div>
+      <button class="btn primary big" id="btnEmpezar">Comezar a misión! 🚀</button>
+      <p class="record" id="record"></p>
+    </div>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section id="pantallaJuego" class="screen" hidden>
+    <div class="card juego" id="cardJuego">
+      <div class="modo" id="modo"></div>
+      <p class="instruccion" id="instruccion"></p>
+      <div class="frase" id="frase"></div>
+      <div id="zonaExtra"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="acciones">
+        <button class="btn primary" id="btnComprobar" disabled>✔ Comprobar</button>
+        <button class="btn secondary" id="btnSiguiente" hidden>Seguinte →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIN ============ -->
+  <section id="pantallaFin" class="screen" hidden>
+    <div class="card fin" id="fin"></div>
+  </section>
+</main>
+
+<!-- ============ CHULETA ============ -->
+<dialog id="chuleta">
+  <div class="chuleta-head">
+    <h2>📖 Resumo de ser, estar e ir</h2>
+    <button class="btn ghost cerrar" id="btnCerrarChuleta" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="chuleta-body">
+    <section class="ch ch-SER"><h3>🪪 Ser</h3><div class="ch-scroll" id="tablaSER"></div>
+      <p class="tip">💡 Ser: quen ou como é algo (profesión, orixe, material, cualidade) e onde ten lugar un evento. <i>A miña avoa é médica.</i></p></section>
+    <section class="ch ch-ESTAR"><h3>📍 Estar</h3><div class="ch-scroll" id="tablaESTAR"></div>
+      <p class="tip">💡 Estar: como ou onde está algo agora (un estado ou un lugar que pode cambiar). <i>A miña avoa está cansa.</i></p></section>
+    <section class="ch ch-IR"><h3>🚶 Ir</h3><div class="ch-scroll" id="tablaIR"></div>
+      <p class="tip">💡 Ir: moverse cara a un lugar. <i>Mañá vou ao cine.</i></p></section>
+    <section class="ch ch-PAS"><h3>⚠️ Coidado con fun, foi, fomos…</h3>
+      <p>No <b>pretérito perfecto</b>, <b>ser</b> e <b>ir</b> teñen as mesmas formas. Mira a frase: se vai a un lugar, é <b>ir</b> (<i>Foi ao cine</i>); se di como é algo, é <b>ser</b> (<i>Foi un día xenial</i>).</p></section>
+    <section class="ch ch-SE"><h3>⏳ Pasado, presente e futuro</h3>
+      <div class="ch-grid">
+        <div><b>Pasado</b> Xa ocorreu: <i>onte, o verán pasado, cando era pequeno</i>.</div>
+        <div><b>Presente</b> Ocorre agora: <i>agora, neste momento, hoxe en día</i>.</div>
+        <div><b>Futuro</b> Ocorrerá máis adiante: <i>mañá, o ano que vén, pasado mañá</i>.</div>
+        <div><b>Dous pasados</b> O perfecto (<i>fun, estiven</i>) conta algo rematado; o imperfecto (<i>era, estaba, ía</i>), como eran as cousas antes.</div>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
