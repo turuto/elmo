@@ -289,6 +289,8 @@ body{background:linear-gradient(135deg,#0e7490 0%,#2563eb 50%,#7c3aed 100%);back
 .modo.m-tabla{background:linear-gradient(90deg,#10b981,#84cc16)}
 .modo.m-seresta{background:linear-gradient(90deg,#0d9488,#3b82f6)}
 .modo.m-serir{background:linear-gradient(90deg,#f97316,#f43f5e)}
+.modo.m-tempo4{background:linear-gradient(90deg,#6366f1,#0ea5e9)}
+.modo.m-caixas{background:linear-gradient(90deg,#ec4899,#f97316)}
 .modo.m-tempo{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
 .obj-tipo{background:#6366f1}
 .obj-SER{background:var(--SER)}.obj-ESTAR{background:var(--ESTAR)}.obj-IR{background:var(--IR)}
@@ -338,3 +340,6 @@ body{background:linear-gradient(135deg,#0e7490 0%,#2563eb 50%,#7c3aed 100%);back
   .frase.frase-oracion{font-size:22px}
   .fila-persona{grid-template-columns:90px 1fr}
 }
+.fp-desc{display:block;font-family:var(--font-body);font-weight:700;font-size:12px;color:var(--ink-soft)}
+.tabla-tempos .fila-persona{grid-template-columns:190px minmax(150px,220px) 1fr}
+@media (max-width:620px){.tabla-tempos .fila-persona{grid-template-columns:1fr 1fr}}

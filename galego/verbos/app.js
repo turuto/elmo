@@ -6,10 +6,10 @@
 
   const PERSONAS = ["eu", "ti", "el / ela", "nós", "vós", "eles / elas"];
   const TEMPOS = {
-    PRE: { nombre: "presente", grupo: "presente" },
-    PAS: { nombre: "pretérito perfecto", grupo: "pasado" },
-    IMP: { nombre: "pretérito imperfecto", grupo: "pasado" },
-    FUT: { nombre: "futuro", grupo: "futuro" },
+    PRE: { nombre: "presente", grupo: "presente", desc: "agora, hoxe", pista: "Presente: a acción ocorre agora (son, estou, vou)." },
+    PAS: { nombre: "pretérito perfecto", grupo: "pasado", desc: "acabou, unha vez", pista: "Pretérito perfecto: a acción xa acabou, ocorreu nun momento concreto (fun, estiven, foi)." },
+    IMP: { nombre: "pretérito imperfecto", grupo: "pasado", desc: "durou, adoitaba", pista: "Pretérito imperfecto: a acción durou ou repetíase no pasado, e acaba en -aba, -ía ou -era (era, estaba, ía)." },
+    FUT: { nombre: "futuro", grupo: "futuro", desc: "máis adiante", pista: "Futuro: a acción ocorrerá máis adiante (serei, estarei, irei)." },
   };
   const GRUPOS = {
     pasado: { nombre: "Pasado", icono: "⏪", desc: "xa ocorreu", pista: "Pasado: a acción xa ocorreu (onte, o verán pasado, cando era pequeno…)." },
@@ -52,9 +52,9 @@
     { clave: "EST", nombre: "Estar", icono: "📍", tema: "estar" },
     { clave: "IR", nombre: "Ir", icono: "🚶", tema: "ir" },
     { clave: "SE", nombre: "Ser ou estar", icono: "⚖️", tema: "se" },
-    { clave: "TMP", nombre: "Pasado, presente e futuro", icono: "⏳", tema: "tempos" },
+    { clave: "TMP", nombre: "Os tempos verbais", icono: "⏳", tema: "tempos" },
   ];
-  const TEMAS = { todo: "Todo mesturado", ser: "Ser", estar: "Estar", ir: "Ir", se: "Ser ou estar", tempos: "Pasado, presente e futuro" };
+  const TEMAS = { todo: "Todo mesturado", ser: "Ser", estar: "Estar", ir: "Ir", se: "Ser ou estar", tempos: "Os tempos verbais" };
   const CLAVES_TEMA = {
     todo: ["SER", "EST", "IR", "SE", "TMP"],
     ser: ["SER"], estar: ["EST"], ir: ["IR"], se: ["SE"], tempos: ["TMP"],
@@ -65,9 +65,11 @@
     seresta: "⚖️ Ser ou estar?",
     serir: "🔀 De ser ou de ir?",
     tempo: "⏳ Que tempo é?",
+    tempo4: "🕰️ Que tempo verbal é?",
+    caixas: "🗂️ Caixas dos tempos",
   };
   function modosDe(clave) {
-    if (clave === "TMP") return ["tempo"];
+    if (clave === "TMP") return ["tempo", "tempo4", "caixas"];
     if (clave === "SE") return ["seresta", "completa"];
     if (clave === "EST") return ["completa", "tabla"];
     return ["completa", "tabla", "serir"]; // SER e IR
@@ -284,6 +286,21 @@
       const it = elegirSinRepetir(TODAS, "");
       return { modo: "tempo", item: it, clave: "TMP", correcta: TEMPOS[it.tm].grupo };
     },
+    tempo4() {
+      // unha forma solta, sen frase: hai que recoñecer o tempo só pola forma
+      const pool = [];
+      Object.keys(FORMAS).forEach((v) => Object.keys(TEMPOS).forEach((tm) => PERSONAS.forEach((_, p) => pool.push({ id: "f" + v + tm + p, v, tm, p, forma: FORMAS[v][tm][p] }))));
+      const it = elegirSinRepetir(pool, "");
+      return { modo: "tempo4", item: it, clave: "TMP", correcta: it.tm };
+    },
+    caixas() {
+      const v = azar(Object.keys(FORMAS)), p = Math.floor(Math.random() * PERSONAS.length);
+      const tms = Object.keys(TEMPOS);
+      const formas = tms.map((t) => FORMAS[v][t][p]);
+      const fichas = barajar(formas.map((txt, i) => ({ id: i, txt })));
+      return { modo: "caixas", clave: "TMP", v, p, tms, formas, fichas, slots: formas.map(() => null), cogida: null,
+        etiquetas: tms.map((t) => [TEMPOS[t].nombre, TEMPOS[t].desc]) };
+    },
   };
 
   function siguienteRonda() {
@@ -398,16 +415,38 @@
       pintarOpciones(ex, ["pasado", "presente", "futuro"].map((g) => ({ clave: g, texto: GRUPOS[g].nombre, icono: GRUPOS[g].icono, desc: GRUPOS[g].desc })));
     },
 
+    tempo4(ex) {
+      const it = ex.item;
+      $("instruccion").innerHTML = `En que <span class="objetivo obj-tipo">tempo</span> está esta forma verbal?`;
+      const fr = $("frase");
+      fr.classList.add("frase-oracion");
+      fr.innerHTML = `<span class="hueco-resp marca">${esc(it.forma)}</span>`;
+      pintarOpciones(ex, Object.keys(TEMPOS).map((t) => ({ clave: t, texto: TEMPOS[t].nombre, desc: TEMPOS[t].desc })));
+    },
+
+    caixas(ex) {
+      $("instruccion").innerHTML = `Estas son as formas de ${objVerbo(ex.v)} para <span class="objetivo obj-tipo">${PERSONAS[ex.p]}</span>. Arrastra cada forma ao seu tempo. ` +
+        `<small style="color:var(--ink-soft)">(Ou toca a forma e logo o tempo. Toca unha forma colocada para quitala)</small>`;
+      montarTabla(ex);
+    },
+
     tabla(ex) {
       $("instruccion").innerHTML = `Conxuga o verbo ${objVerbo(ex.v)} no <span class="objetivo obj-tipo">${TEMPOS[ex.tm].nombre}</span>. Arrastra cada forma á súa persoa. ` +
         `<small style="color:var(--ink-soft)">(Ou toca a forma e logo a persoa. Toca unha forma colocada para quitala)</small>`;
+      montarTabla(ex);
+    },
+  };
+
+  function montarTabla(ex) {
       $("frase").hidden = true;
       ex.bancoEl = el("div", "banco");
       ex.bancoEl.dataset.zona = "banco";
-      ex.tablaEl = el("div", "tabla-personas");
-      ex.slotEls = PERSONAS.map((nombre, i) => {
+      ex.tablaEl = el("div", "tabla-personas" + (ex.etiquetas ? " tabla-tempos" : ""));
+      ex.slotEls = (ex.etiquetas || PERSONAS.map((n) => [n])).map(([nombre, desc], i) => {
         const fila = el("div", "fila-persona");
-        fila.append(el("span", "fp-nombre", nombre));
+        const nom = el("span", "fp-nombre", nombre);
+        if (desc) nom.append(el("small", "fp-desc", desc));
+        fila.append(nom);
         const slot = el("div", "slot-forma");
         slot.tabIndex = 0; slot.setAttribute("role", "button");
         slot.dataset.zona = String(i);
@@ -448,8 +487,7 @@
       });
       $("zonaExtra").append(ex.bancoEl, ex.tablaEl);
       pintarTabla(ex);
-    },
-  };
+  }
 
   /* ================= Táboa de persoas (modo «tabla») ================= */
   function colocarTabla(ex, f, i) {
@@ -509,6 +547,30 @@
       const notas = [`«${it.forma}» está no ${TEMPOS[it.tm].nombre} (${GRUPOS[ex.correcta].nombre.toLowerCase()}).`];
       if (!bien) notas.push(GRUPOS[ex.correcta].pista);
       return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
+    },
+    tempo4(ex) {
+      const it = ex.item;
+      const bien = corregirOpciones(ex);
+      anotar("TMP", bien);
+      const notas = [`«${it.forma}» é a forma de «${PERSONAS[it.p]}» no ${TEMPOS[it.tm].nombre} de ${VERBOS[it.v].nombre}.`, TEMPOS[it.tm].pista];
+      if (!bien) notas.push(TEMPOS[ex.respuesta].pista);
+      return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
+    },
+    caixas(ex) {
+      let ok = 0, mal = 0;
+      if (ex.cogida) ex.cogida.el.classList.remove("cogido");
+      ex.slots.forEach((f, i) => {
+        const bien = f.txt === ex.formas[i];
+        anotar("TMP", bien);
+        ex.slotEls[i].classList.add(bien ? "ok" : "ko");
+        f.el.classList.add(bien ? "ok" : "ko");
+        if (bien) ok++; else mal++;
+      });
+      ex.fichas.forEach((f) => { f.el.draggable = false; f.el.tabIndex = -1; });
+      ex.slotEls.forEach((x) => (x.tabIndex = -1));
+      const notas = [`${PERSONAS[ex.p][0].toUpperCase() + PERSONAS[ex.p].slice(1)}, ${VERBOS[ex.v].nombre}: ` + ex.tms.map((t, i) => `${TEMPOS[t].nombre} ${ex.formas[i]}`).join(" · ") + "."];
+      if (mal) ex.tms.forEach((t) => notas.push(TEMPOS[t].pista));
+      return { ok, mal, notas };
     },
     tabla(ex) {
       let ok = 0, mal = 0;
