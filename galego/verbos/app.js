@@ -37,13 +37,6 @@
       FUT: ["irei", "irás", "irá", "iremos", "iredes", "irán"],
     },
   };
-  // Un verbo regular como modelo en cada tempo (para ver como son as terminacións)
-  const MODELO = {
-    PRE: ["canto", "cantas", "canta", "cantamos", "cantades", "cantan"],
-    PAS: ["cantei", "cantaches", "cantou", "cantamos", "cantastes", "cantaron"],
-    IMP: ["cantaba", "cantabas", "cantaba", "cantabamos", "cantabades", "cantaban"],
-    FUT: ["cantarei", "cantarás", "cantará", "cantaremos", "cantaredes", "cantarán"],
-  };
   const VERBOS = {
     SER: { nombre: "ser", clave: "SER", icono: "🪪",
       pista: "Ser: quen ou como é algo (profesión, orixe, material, cualidade) e onde ten lugar un evento." },
@@ -418,7 +411,7 @@
         const slot = el("div", "slot-forma");
         slot.tabIndex = 0; slot.setAttribute("role", "button");
         slot.dataset.zona = String(i);
-        fila.append(slot, el("span", "fp-modelo", "como cantar: " + MODELO[ex.tm][i]));
+        fila.append(slot);
         ex.tablaEl.append(fila);
         return slot;
       });

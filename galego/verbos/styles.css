@@ -317,7 +317,6 @@ body{background:linear-gradient(135deg,#0e7490 0%,#2563eb 50%,#7c3aed 100%);back
 .tabla-personas{display:grid;gap:8px;margin-bottom:18px}
 .fila-persona{display:grid;grid-template-columns:110px minmax(150px,220px) 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#fff;border:3px solid #e0e7ff}
 .fp-nombre{font-family:var(--font-title);font-weight:600;font-size:20px;color:#312e81}
-.fp-modelo{font-size:13px;font-weight:700;color:var(--ink-soft)}
 .slot-forma{min-height:52px;border-radius:14px;border:3px dashed #94a3b8;background:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
 .slot-forma:hover,.slot-forma.sobre{background:#fef9c3;border-color:#eab308}
 .slot-forma.llena{border-style:solid;border-color:#a5b4fc;background:#eef2ff}
@@ -338,5 +337,4 @@ body{background:linear-gradient(135deg,#0e7490 0%,#2563eb 50%,#7c3aed 100%);back
   .opciones.n3{grid-template-columns:repeat(3,1fr)}
   .frase.frase-oracion{font-size:22px}
   .fila-persona{grid-template-columns:90px 1fr}
-  .fp-modelo{grid-column:1 / -1}
 }

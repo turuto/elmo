@@ -217,11 +217,11 @@
     },
     cajas(clave) {
       let tipos = TIPOS_TEMA[S.tema];
-      if (tipos.length > 4) tipos = barajar([clave, ...barajar(tipos.filter((t) => t !== clave)).slice(0, 3)]);
       tipos = tipos.slice().sort((a, b) => TIPOS_TEMA.todo.indexOf(a) - TIPOS_TEMA.todo.indexOf(b));
-      // 6 frases en total repartidas entre las cajas, con alguna de la clave pedida
+      // 6 frases repartidas entre as caixas (unha por caixa se hai 6); as extra empezan pola clave pedida
       const reparto = tipos.map(() => 1);
-      for (let i = 0; reparto.reduce((a, b) => a + b, 0) < 6; i++) reparto[i % tipos.length]++;
+      const total = 6;
+      for (let i = Math.max(0, tipos.indexOf(clave)); reparto.reduce((a, b) => a + b, 0) < total; i++) reparto[i % tipos.length]++;
       const chips = [];
       tipos.forEach((t, i) => {
         const elegidas = [];
