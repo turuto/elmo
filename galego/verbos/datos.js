@@ -7,7 +7,7 @@
    [ "frase con ___ no lugar do verbo", "VERBO", "TEMPO", persoa, "nota opcional" ]
 
    VERBO:  SER | ESTAR | IR
-   TEMPO:  PRE (presente) | PAS (pretérito perfecto) | IMP (pretérito imperfecto) | FUT (futuro)
+   TEMPO:  PRE (presente) | IMP (pasado: era, estaba, ía) | FUT (futuro)
    persoa: 0 eu · 1 ti · 2 el/ela · 3 nós · 4 vós · 5 eles/elas
 
    A forma que vai no oco sácase da táboa de formas de app.js: non se escribe aquí.
@@ -30,12 +30,6 @@ window.VER_FRASES = [
   ["Agora vós ___ os líderes da carreira e ninguén vos alcanza.", "SER", "PRE", 4],
   ["Os meus avós ___ moi simpáticos e sempre nos agasallan con doces.", "SER", "PRE", 5],
   // --- pretérito perfecto ---
-  ["Onte eu ___ o primeiro en chegar á escola con este frío.", "SER", "PAS", 0],
-  ["Onte ti ___ a protagonista da obra de teatro do colexio.", "SER", "PAS", 1],
-  ["A festa do pobo ___ un éxito e vimos moita xente.", "SER", "PAS", 2],
-  ["O domingo pasado nós ___ os campións do torneo de xadrez.", "SER", "PAS", 3],
-  ["Vós ___ moi valentes cando subistes á torre do castelo.", "SER", "PAS", 4],
-  ["Os xogadores do equipo ___ moi aplaudidos ao rematar o partido de onte.", "SER", "PAS", 5],
   // --- pretérito imperfecto ---
   ["Cando eu ___ pequena, tiña un coello que se chamaba Bolboreta.", "SER", "IMP", 0],
   ["De pequeno ti ___ moi tímido, pero agora falas moito.", "SER", "IMP", 1],
@@ -43,6 +37,10 @@ window.VER_FRASES = [
   ["Cando nós ___ nenos, os veráns pareciannos moito máis longos.", "SER", "IMP", 3],
   ["Vós ___ moi pequenos cando vivistes na casa vella do pobo.", "SER", "IMP", 4],
   ["Os mestres de antes ___ máis severos, pero tamén moi xustos.", "SER", "IMP", 5],
+  ["Cando eu ___ pequeno, tiña medo da escuridade e dormía coa luz acesa.", "SER", "IMP", 0],
+  ["Antes ti ___ moi tímida, pero agora falas con todo o mundo.", "SER", "IMP", 1],
+  ["Nos veráns de antes nós ___ moi felices na aldea dos avós.", "SER", "IMP", 3],
+  ["Cando vós ___ cativos, o patio do colexio parecíavos enorme.", "SER", "IMP", 4],
   // --- futuro ---
   ["Mañá eu ___ o capitán do equipo no partido máis importante.", "SER", "FUT", 0],
   ["Cando medres, ti ___ unha cociñeira moi famosa, seguro.", "SER", "FUT", 1],
@@ -60,12 +58,6 @@ window.VER_FRASES = [
   ["Agora vós ___ moi lonxe da casa, pero chegaredes antes do serán.", "ESTAR", "PRE", 4],
   ["Os nenos ___ no patio xogando ao fútbol neste momento.", "ESTAR", "PRE", 5],
   // --- pretérito perfecto ---
-  ["Onte eu ___ toda a tarde na casa da avoa vendo fotos antigas.", "ESTAR", "PAS", 0],
-  ["Onte ti ___ dúas horas esperando o autobús baixo a choiva.", "ESTAR", "PAS", 1],
-  ["O mes pasado o meu irmán ___ ingresado no hospital durante tres días.", "ESTAR", "PAS", 2],
-  ["O verán pasado nós ___ quince días na casa da praia.", "ESTAR", "PAS", 3],
-  ["Vós ___ moito tempo no museo, por iso chegastes tan tarde.", "ESTAR", "PAS", 4],
-  ["Os turistas ___ onte toda a mañá visitando a catedral.", "ESTAR", "PAS", 5],
   // --- pretérito imperfecto ---
   ["Cando eu ___ enferma, a miña avoa viña á miña casa cada tarde.", "ESTAR", "IMP", 0],
   ["Antes ti ___ sempre na biblioteca á hora do recreo.", "ESTAR", "IMP", 1],
@@ -73,6 +65,10 @@ window.VER_FRASES = [
   ["Cando nós ___ no colexio vello, tiñamos un patio enorme.", "ESTAR", "IMP", 3],
   ["Vós ___ sempre xuntos nas excursións cando erades pequenos.", "ESTAR", "IMP", 4],
   ["Antes os alumnos ___ nunha aula moito máis pequena ca esta.", "ESTAR", "IMP", 5],
+  ["Cando eu ___ na aldea, levantábame cedo para axudar cos animais.", "ESTAR", "IMP", 0],
+  ["Mentres ti ___ no baño, chamou a avoa polo teléfono.", "ESTAR", "IMP", 1],
+  ["Todas as tardes nós ___ no parque ata que anoitecía.", "ESTAR", "IMP", 3],
+  ["Cando entrou o profesor, os alumnos ___ calados e sentados nos seus sitios.", "ESTAR", "IMP", 5],
   // --- futuro ---
   ["Mañá eu ___ toda a mañá no dentista, así que faltarei á clase.", "ESTAR", "FUT", 0],
   ["O ano que vén ti ___ en primeiro da ESO e coñecerás xente nova.", "ESTAR", "FUT", 1],
@@ -90,12 +86,6 @@ window.VER_FRASES = [
   ["Agora vós ___ pola rúa principal cara ao mercado do pobo.", "IR", "PRE", 4],
   ["Os meus primos ___ camiño do aeroporto neste momento.", "IR", "PRE", 5],
   // --- pretérito perfecto ---
-  ["Onte eu ___ ao cine cos meus amigos e vimos unha película.", "IR", "PAS", 0],
-  ["Onte ti ___ ao dentista, así que non viches o partido.", "IR", "PAS", 1],
-  ["A miña irmá ___ de campamento a Asturias o verán pasado.", "IR", "PAS", 2],
-  ["O sábado nós ___ ao mercado e mercamos froita fresca.", "IR", "PAS", 3],
-  ["Vós ___ á montaña con Antón e voltastes moi tarde.", "IR", "PAS", 4],
-  ["Os alumnos ___ onte ao museo con toda a clase.", "IR", "PAS", 5],
   // --- pretérito imperfecto ---
   ["Cando eu era pequeno, ___ á aldea cada verán cos avós.", "IR", "IMP", 0],
   ["Antes ti ___ ao colexio en bicicleta todas as mañás.", "IR", "IMP", 1],
@@ -103,6 +93,10 @@ window.VER_FRASES = [
   ["Cando nós vivíamos na aldea, ___ á fonte buscar auga.", "IR", "IMP", 3],
   ["Cando erades pequenos, vós ___ sempre xuntos ao parque despois da escola.", "IR", "IMP", 4],
   ["Antes os veciños ___ ao mercado a pé, porque non había coches.", "IR", "IMP", 5],
+  ["Antes eu ___ ao colexio andando todas as mañás cos meus veciños.", "IR", "IMP", 0],
+  ["Todos os sábados ti ___ ao mercado coa túa avoa para mercar peixe.", "IR", "IMP", 1],
+  ["Antes nós ___ cada domingo á misa do pobo despois de almorzar.", "IR", "IMP", 3],
+  ["Cando vivían na aldea, eles ___ ao río a lavar a roupa.", "IR", "IMP", 5],
   // --- futuro ---
   ["Mañá eu ___ ao médico coa miña nai para a revisión.", "IR", "FUT", 0],
   ["O verán que vén ti ___ de campamento coa túa clase.", "IR", "FUT", 1],
@@ -127,10 +121,6 @@ window.VER_SERESTAR = [
   ["Ti ___ na casa da avoa agora mesmo, non si?", "ESTAR", "PRE", 1, "Estar: onde se atopa alguén agora."],
   ["Vós ___ os meus mellores amigos e sempre me axudades.", "SER", "PRE", 4, "Ser: quen é alguén para ti (unha relación)."],
   // --- pretérito perfecto ---
-  ["Onte a miña irmá ___ moi enferma e non puido ir ao colexio.", "ESTAR", "PAS", 2, "Estar: como estaba alguén nun momento (un estado)."],
-  ["O domingo pasado o concerto ___ no pavillón do pobo e foi un éxito.", "SER", "PAS", 2, "Ser: onde ten lugar un evento (un concerto, unha festa…)."],
-  ["O ano pasado Marcos ___ o delegado da clase de cuarto.", "SER", "PAS", 2, "Ser: o cargo ou o papel de alguén."],
-  ["O sábado nós ___ toda a tarde no cine esperando a que escampase.", "ESTAR", "PAS", 3, "Estar: onde se atopaba alguén."],
   // --- futuro ---
   ["Mañá o ceo ___ cuberto e choverá ata a noite, din na radio.", "ESTAR", "FUT", 2, "Estar: como está o ceo, un estado que cambia."],
   ["Cando remates a carreira, ti ___ enxeñeira e construirás pontes.", "SER", "FUT", 1, "Ser: a profesión de alguén."],

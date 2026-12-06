@@ -5,11 +5,11 @@
   const PREFIJO = "gal_ver_"; // claves de localStorage de esta app (prefijo de la asignatura + ejercicio)
 
   const PERSONAS = ["eu", "ti", "el / ela", "nós", "vós", "eles / elas"];
+  const PERSOA_LARGA = ["1.ª persoa do singular (eu)", "2.ª persoa do singular (ti)", "3.ª persoa do singular (el / ela)", "1.ª persoa do plural (nós)", "2.ª persoa do plural (vós)", "3.ª persoa do plural (eles / elas)"];
   const TEMPOS = {
-    PRE: { nombre: "presente", grupo: "presente", desc: "agora, hoxe", pista: "Presente: a acción ocorre agora (son, estou, vou)." },
-    PAS: { nombre: "pretérito perfecto", grupo: "pasado", desc: "acabou, unha vez", pista: "Pretérito perfecto: a acción xa acabou, ocorreu nun momento concreto (fun, estiven, foi)." },
-    IMP: { nombre: "pretérito imperfecto", grupo: "pasado", desc: "durou, adoitaba", pista: "Pretérito imperfecto: a acción durou ou repetíase no pasado, e acaba en -aba, -ía ou -era (era, estaba, ía)." },
-    FUT: { nombre: "futuro", grupo: "futuro", desc: "máis adiante", pista: "Futuro: a acción ocorrerá máis adiante (serei, estarei, irei)." },
+    PRE: { nombre: "presente", grupo: "presente", desc: "agora", pista: "Presente: a acción ocorre agora (son, estou, vou)." },
+    IMP: { nombre: "pasado", grupo: "pasado", desc: "xa ocorreu", pista: "Pasado: a acción xa ocorreu (era, estaba, ía)." },
+    FUT: { nombre: "futuro", grupo: "futuro", desc: "aínda non ocorreu", pista: "Futuro: a acción ocorrerá máis adiante (serei, estarei, irei)." },
   };
   const GRUPOS = {
     pasado: { nombre: "Pasado", icono: "⏪", desc: "xa ocorreu", pista: "Pasado: a acción xa ocorreu (onte, o verán pasado, cando era pequeno…)." },
@@ -20,19 +20,16 @@
   const FORMAS = {
     SER: {
       PRE: ["son", "es", "é", "somos", "sodes", "son"],
-      PAS: ["fun", "fuches", "foi", "fomos", "fostes", "foron"],
       IMP: ["era", "eras", "era", "eramos", "erades", "eran"],
       FUT: ["serei", "serás", "será", "seremos", "seredes", "serán"],
     },
     ESTAR: {
       PRE: ["estou", "estás", "está", "estamos", "estades", "están"],
-      PAS: ["estiven", "estiveches", "estivo", "estivemos", "estivestes", "estiveron"],
       IMP: ["estaba", "estabas", "estaba", "estabamos", "estabades", "estaban"],
       FUT: ["estarei", "estarás", "estará", "estaremos", "estaredes", "estarán"],
     },
     IR: {
       PRE: ["vou", "vas", "vai", "imos", "ides", "van"],
-      PAS: ["fun", "fuches", "foi", "fomos", "fostes", "foron"],
       IMP: ["ía", "ías", "ía", "iamos", "iades", "ían"],
       FUT: ["irei", "irás", "irá", "iremos", "iredes", "irán"],
     },
@@ -52,9 +49,9 @@
     { clave: "EST", nombre: "Estar", icono: "📍", tema: "estar" },
     { clave: "IR", nombre: "Ir", icono: "🚶", tema: "ir" },
     { clave: "SE", nombre: "Ser ou estar", icono: "⚖️", tema: "se" },
-    { clave: "TMP", nombre: "Os tempos verbais", icono: "⏳", tema: "tempos" },
+    { clave: "TMP", nombre: "Pasado, presente e futuro", icono: "⏳", tema: "tempos" },
   ];
-  const TEMAS = { todo: "Todo mesturado", ser: "Ser", estar: "Estar", ir: "Ir", se: "Ser ou estar", tempos: "Os tempos verbais" };
+  const TEMAS = { todo: "Todo mesturado", ser: "Ser", estar: "Estar", ir: "Ir", se: "Ser ou estar", tempos: "Pasado, presente e futuro" };
   const CLAVES_TEMA = {
     todo: ["SER", "EST", "IR", "SE", "TMP"],
     ser: ["SER"], estar: ["EST"], ir: ["IR"], se: ["SE"], tempos: ["TMP"],
@@ -62,17 +59,17 @@
   const MODOS = {
     completa: "✏️ Completa a frase",
     tabla: "🧮 Táboa de persoas",
+    forma: "🎯 Cal é a forma?",
     seresta: "⚖️ Ser ou estar?",
-    serir: "🔀 De ser ou de ir?",
     tempo: "⏳ Que tempo é?",
-    tempo4: "🕰️ Que tempo verbal é?",
+    tempo4: "🕰️ Que tempo é a forma?",
     caixas: "🗂️ Caixas dos tempos",
   };
   function modosDe(clave) {
     if (clave === "TMP") return ["tempo", "tempo4", "caixas"];
     if (clave === "SE") return ["seresta", "completa"];
-    if (clave === "EST") return ["completa", "tabla"];
-    return ["completa", "tabla", "serir"]; // SER e IR
+    if (clave === "EST") return ["completa", "tabla", "forma"];
+    return ["completa", "tabla", "forma"]; // SER e IR
   }
 
   /* ================= Utilidades ================= */
@@ -106,9 +103,7 @@
   function opcionesDe(it, conOtroVerbo) {
     const correcta = it.forma, vistos = new Set([correcta]), malas = [];
     const meter = (f) => { if (f && !vistos.has(f)) { vistos.add(f); malas.push(f); } };
-    const pasados = ["PAS", "IMP"];
-    // el otro tiempo pasado no se usa como distractor: dos pasados podrían encajar
-    const otrosTempos = barajar(Object.keys(TEMPOS).filter((t) => t !== it.tm && !(pasados.includes(it.tm) && pasados.includes(t))));
+    const otrosTempos = barajar(Object.keys(TEMPOS).filter((t) => t !== it.tm));
     if (conOtroVerbo) {
       const otro = it.v === "SER" ? "ESTAR" : "SER";
       meter(FORMAS[otro][it.tm][it.p]);
@@ -276,11 +271,19 @@
       const fichas = barajar(formas.map((txt, i) => ({ id: i, txt })));
       return { modo: "tabla", clave, v, tm, formas, fichas, slots: formas.map(() => null), cogida: null };
     },
-    serir(clave) {
+    forma(clave) {
+      // pregunta directa: «cal é o pasado da 1.ª persoa do plural do verbo ser?»
       const v = VERBO_DE_CLAVE[clave];
-      const it = elegirSinRepetir(TODAS.filter((x) => x.tm === "PAS" && x.v === v), "");
-      if (!it) return null;
-      return { modo: "serir", item: it, clave, correcta: it.v };
+      const pool = [];
+      Object.keys(TEMPOS).forEach((tm) => PERSONAS.forEach((_, p) => pool.push({ id: "q" + v + tm + p, tm, p })));
+      const q = elegirSinRepetir(pool, "");
+      const correcta = FORMAS[v][q.tm][q.p];
+      const malas = [];
+      const meter = (f) => { if (f !== correcta && !malas.includes(f)) malas.push(f); };
+      barajar(Object.keys(TEMPOS).filter((t) => t !== q.tm)).forEach((t) => meter(FORMAS[v][t][q.p])); // a mesma persoa noutro tempo
+      barajar([0, 1, 2, 3, 4, 5].filter((x) => x !== q.p)).forEach((x) => meter(FORMAS[v][q.tm][x])); // o mesmo tempo noutra persoa
+      const ops = barajar([correcta, ...malas.slice(0, 3)]);
+      return { modo: "forma", clave, v, tm: q.tm, p: q.p, ops, correcta: "k" + ops.indexOf(correcta) };
     },
     tempo() {
       const it = elegirSinRepetir(TODAS, "");
@@ -398,21 +401,17 @@
       pintarOpciones(ex, ["SER", "ESTAR"].map((v) => ({ clave: v, texto: FORMAS[v][it.tm][it.p], icono: VERBOS[v].icono, desc: "verbo " + VERBOS[v].nombre })));
     },
 
-    serir(ex) {
-      const it = ex.item;
-      $("instruccion").innerHTML = `A forma <span class="objetivo obj-tipo">${it.forma}</span> serve para dous verbos. De cal vén aquí?`;
-      fraseHtml(htmlFrase(it, it.forma, "marca"));
-      pintarOpciones(ex, [
-        { clave: "SER", texto: "Ser", icono: VERBOS.SER.icono, desc: "como é algo" },
-        { clave: "IR", texto: "Ir", icono: VERBOS.IR.icono, desc: "moverse a un lugar" },
-      ]);
-    },
-
     tempo(ex) {
       const it = ex.item;
       $("instruccion").innerHTML = `Mira o verbo marcado. Cando ocorre a acción? Escolle o <span class="objetivo obj-tipo">tempo</span>.`;
       fraseHtml(htmlFrase(it, it.forma, "marca"));
       pintarOpciones(ex, ["pasado", "presente", "futuro"].map((g) => ({ clave: g, texto: GRUPOS[g].nombre, icono: GRUPOS[g].icono, desc: GRUPOS[g].desc })));
+    },
+
+    forma(ex) {
+      $("instruccion").innerHTML = `Cal é o <span class="objetivo obj-tipo">${TEMPOS[ex.tm].nombre}</span> da <b>${PERSOA_LARGA[ex.p]}</b> do verbo ${objVerbo(ex.v)}?`;
+      $("frase").hidden = true;
+      pintarOpciones(ex, ex.ops.map((f, i) => ({ clave: "k" + i, texto: f })));
     },
 
     tempo4(ex) {
@@ -531,21 +530,20 @@
       if (!bien) notas.push(nota("SER") + " " + nota("ESTAR"));
       return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
     },
-    serir(ex) {
-      const it = ex.item;
-      const bien = corregirOpciones(ex);
-      anotar(ex.clave, bien);
-      const notas = [`Aquí «${it.forma}» é do verbo ${VERBOS[it.v].nombre}.`,
-        "No pretérito perfecto, ser e ir teñen as mesmas formas (fun, fuches, foi, fomos, fostes, foron). Para saber cal é, mira a frase: se vai a un lugar, é ir; se di como é algo, é ser."];
-      if (it.n) notas.push(it.n);
-      return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
-    },
     tempo(ex) {
       const it = ex.item;
       const bien = corregirOpciones(ex);
       anotar("TMP", bien);
       const notas = [`«${it.forma}» está no ${TEMPOS[it.tm].nombre} (${GRUPOS[ex.correcta].nombre.toLowerCase()}).`];
       if (!bien) notas.push(GRUPOS[ex.correcta].pista);
+      return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
+    },
+    forma(ex) {
+      const bien = corregirOpciones(ex);
+      anotar(ex.clave, bien);
+      const f = FORMAS[ex.v][ex.tm];
+      const notas = [`${TEMPOS[ex.tm].nombre[0].toUpperCase() + TEMPOS[ex.tm].nombre.slice(1)} de ${VERBOS[ex.v].nombre}: ` + f.map((x, i) => `${PERSONAS[i]} ${x}`).join(" · ") + "."];
+      if (!bien) notas.push(nota(ex.v));
       return { ok: bien ? 1 : 0, mal: bien ? 0 : 1, notas };
     },
     tempo4(ex) {
@@ -587,7 +585,6 @@
       const completa = ex.formas.map((f, i) => `${PERSONAS[i]} ${f}`).join(" · ");
       const notas = [`${VERBOS[ex.v].nombre[0].toUpperCase() + VERBOS[ex.v].nombre.slice(1)}, ${TEMPOS[ex.tm].nombre}: ${completa}.`];
       if (mal) notas.push(nota(ex.v));
-      if (ex.v !== "ESTAR" && ex.tm === "PAS") notas.push("No pretérito perfecto, ser e ir teñen as mesmas formas.");
       return { ok, mal, notas };
     },
   };
