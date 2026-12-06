@@ -60,3 +60,7 @@ The Social subject is also active, with one exercise: `social/mapa-espana/` — 
 ## Planning docs
 
 - `tasks/plan.md` and `tasks/todo.md` (in Spanish) record the plan and task checklist for the subject-selector work; they are history, not configuration. Update them only when continuing that planned work.
+
+## Novedad en el selector
+
+- The root `index.html` shows a small red starburst `.novedad` badge (white text) on the card of the subject that got the latest update (currently Lingua Galega: «Nuevo: oracións e verbos»). With each new update, replace the badge text (and move it to the right card if the subject changes); never stack old badges. Keep it short and small.
