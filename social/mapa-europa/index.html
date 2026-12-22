@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión: Países de Europa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">🌍</div><div><h1>Misión: Países de Europa</h1><p>46 países para encontrar en el mapa</p></div></div>
+  <div class="hud" id="hud" hidden><div class="pill pill-ronda"><span>Ronda</span><b id="hudRonda">1/30</b></div><div class="pill pill-puntos"><span>⭐ Puntos</span><b id="hudPuntos">0</b></div><div class="pill pill-racha"><span>🔥 Racha</span><b id="hudRacha">0</b></div></div>
+  <div class="top-actions"><a class="btn ghost" id="btnApps" href="../index.html" title="Volver a las misiones de Social">⬅ Misiones</a><button class="btn ghost" id="btnChuleta" type="button">📖 Chuleta</button><button class="btn ghost" id="btnSalir" type="button" hidden>🚪 Abandonar ejercicio</button></div>
+</header>
+<div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+<main>
+  <section id="pantallaInicio" class="screen"><div class="card hero">
+    <div class="hero-mascota" aria-hidden="true">🧭</div><h2>¡Prepárate para la misión!</h2>
+    <p class="lead">Vamos a conocer <b>46 países de Europa</b>, repartidos en cuatro zonas. Unas veces verás un país marcado y tendrás que escribir su nombre; otras veces te daremos el nombre y tendrás que tocarlo en el mapa; y otras tendrás que arrastrar varios nombres hasta su país.</p>
+    <h3 class="sub">Elige tu misión</h3>
+    <div class="temas" id="temas">
+      <button class="tema t-oeste" data-topic="oeste" type="button" aria-pressed="false"><span class="ti">🌊</span><b>Oeste</b><small>10 países</small></button>
+      <button class="tema t-norte" data-topic="norte" type="button" aria-pressed="false"><span class="ti">❄️</span><b>Norte</b><small>8 países</small></button>
+      <button class="tema t-centro" data-topic="centro" type="button" aria-pressed="false"><span class="ti">🏔️</span><b>Centro</b><small>13 países</small></button>
+      <button class="tema t-este" data-topic="este" type="button" aria-pressed="false"><span class="ti">🏰</span><b>Este y Balcanes</b><small>15 países</small></button>
+      <button class="tema t-todo sel" data-topic="todo" type="button" aria-pressed="true"><span class="ti">🎲</span><b>Mezclado</b><small>¡Las cuatro zonas!</small></button>
+    </div>
+    <div class="progreso" id="progreso" hidden></div><h3 class="sub">¿Cuántas rondas?</h3>
+    <div class="rondas" id="rondas"><button class="ronda-btn" data-rondas="5" type="button" aria-pressed="false"><b>5</b><small>Rápida</small></button><button class="ronda-btn" data-rondas="10" type="button" aria-pressed="false"><b>10</b><small>Normal</small></button><button class="ronda-btn" data-rondas="15" type="button" aria-pressed="false"><b>15</b><small>Larga</small></button><button class="ronda-btn" data-rondas="20" type="button" aria-pressed="false"><b>20</b><small>Experto</small></button><button class="ronda-btn sel" data-rondas="30" type="button" aria-pressed="true"><b>30</b><small>Maratón</small></button></div>
+    <div class="reglas"><div><span class="rb ok">+15</span> por cada acierto</div><div><span class="rb ko">−3</span> por cada error</div></div>
+    <p class="aviso-pistas" id="avisoPistas"></p>
+    <button class="btn primary big" id="btnEmpezar" type="button">¡Empezar la misión! 🚀</button><p class="record" id="record"></p>
+    <p class="pie-adultos"><button class="btn-link" id="btnAdultos" type="button">🔒 Ajustes para adultos</button></p>
+  </div></section>
+  <section id="pantallaJuego" class="screen" hidden><div class="card juego"><div class="modo" id="modo"></div><p class="instruccion" id="instruccion"></p><div class="frase" id="frase"></div><div id="zonaMapa"></div><div id="zonaExtra"></div><div class="feedback" id="feedback" role="status" hidden></div><div class="acciones"><button class="btn primary" id="btnComprobar" type="button" disabled>✔ Comprobar</button><button class="btn secondary" id="btnSiguiente" type="button" hidden>Siguiente →</button></div></div></section>
+  <section id="pantallaFin" class="screen" hidden><div class="card fin" id="fin"></div></section>
+</main>
+<dialog id="chuleta" aria-labelledby="tituloChuleta"><div class="chuleta-head"><h2 id="tituloChuleta">📖 Chuleta de países</h2><button class="btn ghost cerrar" id="btnCerrarChuleta" type="button" aria-label="Cerrar">✕</button></div><div class="chuleta-body" id="chuletaCuerpo"></div></dialog>
+<dialog id="adultos" aria-labelledby="tituloAdultos"><div class="chuleta-head"><h2 id="tituloAdultos">🔒 Ajustes para adultos</h2><button class="btn ghost cerrar" id="btnCerrarAdultos" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="adultos-body">
+    <form id="formAdultos" autocomplete="off"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="off" spellcheck="false"><p class="msg-error" id="msgClave" role="alert" hidden>Contraseña incorrecta</p><button class="btn primary" type="submit">Entrar</button></form>
+    <div id="panelPistas" hidden>
+      <p><b>Pistas de color.</b> Con pistas, el nombre que se pregunta y los botones de nombres llevan el mismo color que el país en el mapa. Sin pistas, los nombres no tienen color y hay que reconocer el país.</p>
+      <div class="ajuste"><button class="ronda-btn sel" data-pistas="1" type="button" aria-pressed="true"><b>🎨</b><small>Con pistas</small></button><button class="ronda-btn" data-pistas="0" type="button" aria-pressed="false"><b>🧠</b><small>Sin pistas</small></button></div>
+    </div>
+  </div>
+</dialog>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
