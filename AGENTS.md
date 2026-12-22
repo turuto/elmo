@@ -14,7 +14,9 @@ ELMO is a static subject-based practice site. Its active subject, Lengua, has si
 - `lengua/examen/` — exam simulator (b/v, commonly confused words, determiners); it holds copies of the data from `homonimos` and `determinantes`, graded only on submit, and stores marks in `exa_notas`
 - `lengua/examen2/` — variant of the exam simulator where the homophone questions use a dashed blank plus choice boxes instead of circling options; not linked from the catalog yet; stores marks in `exa2_notas`
 
-The Social subject is also active, with one exercise: `social/mapa-espana/` — an SVG map of Spain (provinces and autonomous communities), asked both ways: write the name of a highlighted zone, or tap the named zone on the map. Its map geometry lives in `social/mapa-espana/datos.js` (`MAPA_VISTA`, `MAPA_COMUNIDADES`, `MAPA_PROVINCIAS`); zones must never carry their name in any attribute, since that would reveal the answer.
+The Social subject is also active, with two exercises: `social/mapa-europa/` (below) and `social/mapa-espana/` — an SVG map of Spain (provinces and autonomous communities), asked both ways: write the name of a highlighted zone, or tap the named zone on the map. Its map geometry lives in `social/mapa-espana/datos.js` (`MAPA_VISTA`, `MAPA_COMUNIDADES`, `MAPA_PROVINCIAS`); zones must never carry their name in any attribute, since that would reveal the answer.
+
+`social/mapa-europa/` — the 46 countries of Europe (the list common to Toporopa and Didactalia: it includes Kosovo and Cyprus, and Crimea is drawn as part of Ukraine), in four zones (`oeste`, `norte`, `centro`, `este`) plus «Mezclado». Each zone shows its own enlarged map, with a two-tone minimap of Europe and a red rectangle marking the visible zone. Three modes alternate without repeating: tap the named country, write the name of the marked country, and drag four names onto their numbered countries (tap-name-then-tap-country fallback). Geometry lives in `social/mapa-europa/datos.js` (`EUR_VISTA`, `EUR_ZONAS`, `EUR_PAISES`, `EUR_CONTEXTO`), generated from Natural Earth 1:50m; countries use neutral ids (`e01`…) and never carry their name in any attribute. Microstates (`micro:true`) have no path and are drawn as circles. Pastel colours never repeat between neighbours. «Pistas de color» (names tinted like their country) is controlled only by an adult from «Ajustes para adultos» (password in `app.js`; it is a brake for the child, not real security) and saved in `soc_eur_pistas`.
 
 ## Architecture and conventions
 
@@ -30,8 +32,8 @@ The Social subject is also active, with one exercise: `social/mapa-espana/` — 
 - Subject colors are Social red, Naturales green, Lingua Galega purple, Inglés orange, Matemáticas blue, and Lengua yellow. Keep each subject's main theme recognizable; exercise cards within a subject may use distinct colors.
 - User-facing content is in Spanish. Preserve the existing Spanish terminology, tone, and spelling.
 - Exercise progress and records are stored in browser `localStorage`; preserve existing keys when changing persistence behavior.
-  - Key prefixes: `pi_` (palabras-invariables), `adj_` (adjetivos), `sust_` (sustantivos), `det_` (determinantes), `hom_` (homonimos), `soc_map_` (social/mapa-espana). Each exercise stores `<prefix>hist` (stats object) and `<prefix>record_<tema>_<rondas>` (best score).
-  - `lengua/index.html` reads `pi_hist`, `adj_hist`, `sust_hist`, `det_hist`, and `hom_hist` to render each card's progress summary (`social/index.html` likewise reads `soc_map_hist`, whose keys are `prov` and `ccaa`), so changing the shape of any `hist` value requires updating the catalog too.
+  - Key prefixes: `pi_` (palabras-invariables), `adj_` (adjetivos), `sust_` (sustantivos), `det_` (determinantes), `hom_` (homonimos), `soc_map_` (social/mapa-espana), `soc_eur_` (social/mapa-europa; records are `soc_eur_record_<tema>_<con|sin>_<rondas>` because they are kept per hints level). Each exercise stores `<prefix>hist` (stats object) and `<prefix>record_<tema>_<rondas>` (best score).
+  - `lengua/index.html` reads `pi_hist`, `adj_hist`, `sust_hist`, `det_hist`, and `hom_hist` to render each card's progress summary (`social/index.html` likewise reads `soc_map_hist`, whose keys are `prov` and `ccaa`, and `soc_eur_hist`, whose keys are `oeste`, `norte`, `centro` and `este`), so changing the shape of any `hist` value requires updating the catalog too.
   - Storage access is always wrapped in `try/catch` (it can be unavailable); keep that pattern.
 - Keep usage data local to the browser. Do not add cookies, analytics, accounts, or remote transmission of usage data without an explicit decision. Existing pages load fonts from Google Fonts.
 - Keep the UI responsive and maintain the existing keyboard-accessible native HTML controls.
@@ -58,3 +60,7 @@ The Social subject is also active, with one exercise: `social/mapa-espana/` — 
 ## Planning docs
 
 - `tasks/plan.md` and `tasks/todo.md` (in Spanish) record the plan and task checklist for the subject-selector work; they are history, not configuration. Update them only when continuing that planned work.
+
+## Novedad en el selector
+
+- The root `index.html` shows a small red starburst `.novedad` badge (white text) on the card of the subject that got the latest update (currently Social: «Nuevo: mapa de Europa»). With each new update, replace the badge text (and move it to the right card if the subject changes); never stack old badges. Keep it short and small.
