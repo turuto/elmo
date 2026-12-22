@@ -62,6 +62,7 @@
   .cinta{position:absolute;top:18px;right:-34px;transform:rotate(35deg);background:#facc15;color:#713f12;font-family:var(--font-title);font-weight:700;
     font-size:14px;padding:4px 40px;box-shadow:0 3px 0 #ca8a04;z-index:2}
   .a-mapa{--c:#dc2626;--c2:#f97316}
+  .a-europa{--c:#e11d48;--c2:#9333ea}
   footer{text-align:center;color:var(--ink);font-weight:700;margin-top:34px;opacity:.85}
   @media (max-width:600px){h1{font-size:36px}.apps{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -78,6 +79,15 @@
 
   <div class="apps">
     <!-- Orden: las misiones más nuevas primero; las superadas van al final -->
+    <a class="app a-europa" href="mapa-europa/index.html">
+      <div class="app-top"><span class="app-icono">🌍</span><h2>Países de Europa</h2></div>
+      <div class="app-body">
+        <p>Aprende dónde está cada país de Europa: escribe su nombre, búscalo en el mapa o arrastra los nombres hasta su país.</p>
+        <div class="chips"><span>Oeste</span><span>Norte</span><span>Centro</span><span>Este y Balcanes</span></div>
+        <div class="estado" id="estadoEuropa" hidden></div>
+        <span class="boton">¡Jugar! 🚀</span>
+      </div>
+    </a>
     <a class="app a-mapa" href="mapa-espana/index.html">
       <div class="app-top"><span class="app-icono">🗺️</span><h2>Mapa de España</h2></div>
       <div class="app-body">
@@ -104,6 +114,7 @@
     if (nombres.length) { e.className = "estado hay"; e.textContent = "⚠️ Para practicar: " + nombres.join(", "); }
     else { e.className = "estado nada"; e.textContent = "🌟 ¡Vas genial! Sigue así."; }
   }
+  pintarEstado("estadoEuropa", leer("soc_eur_hist"), [["Oeste", ["oeste"]], ["Norte", ["norte"]], ["Centro", ["centro"]], ["Este y Balcanes", ["este"]]]);
   pintarEstado("estadoMapa", leer("soc_map_hist"), [["provincias", ["prov"]], ["comunidades", ["ccaa"]]]);
 </script>
 </body>
