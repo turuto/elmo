@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión: Aproxima el número</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">🎯</div><div><h1>Misión: Aproxima el número</h1><p>Redondea a la decena, la centena o la unidad de millar</p></div></div>
+  <div class="hud" id="hud" hidden><div class="pill pill-ronda"><span>Ronda</span><b id="hudRonda">1/30</b></div><div class="pill pill-puntos"><span>⭐ Puntos</span><b id="hudPuntos">0</b></div><div class="pill pill-racha"><span>🔥 Racha</span><b id="hudRacha">0</b></div></div>
+  <div class="top-actions"><a class="btn ghost" id="btnApps" href="../index.html" title="Volver a las misiones de Matemáticas">⬅ Misiones</a><button class="btn ghost" id="btnSalir" type="button" hidden>🚪 Abandonar ejercicio</button></div>
+</header>
+<div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+<main>
+  <section id="pantallaInicio" class="screen"><div class="card hero">
+    <div class="hero-mascota" aria-hidden="true">🎯</div><h2>¡Prepárate para la misión!</h2>
+    <p class="lead">Aproximar es cambiar un número por otro «redondo» que esté muy cerca. Buscarás <b>los dos números redondos que rodean al tuyo</b> y elegirás cuál queda más cerca. Si está justo en la mitad, se redondea al mayor.</p>
+    <h3 class="sub">Elige tu misión</h3>
+    <div class="temas" id="temas"></div>
+    <div class="progreso" id="progreso" hidden></div><h3 class="sub">¿Cuántas rondas?</h3>
+    <div class="rondas" id="rondas"><button class="ronda-btn" data-rondas="5" type="button" aria-pressed="false"><b>5</b><small>Rápida</small></button><button class="ronda-btn" data-rondas="10" type="button" aria-pressed="false"><b>10</b><small>Normal</small></button><button class="ronda-btn" data-rondas="15" type="button" aria-pressed="false"><b>15</b><small>Larga</small></button><button class="ronda-btn" data-rondas="20" type="button" aria-pressed="false"><b>20</b><small>Experto</small></button><button class="ronda-btn sel" data-rondas="30" type="button" aria-pressed="true"><b>30</b><small>Maratón</small></button></div>
+    <div class="reglas"><div><span class="rb ok">+15</span> a la primera</div><div><span class="rb ko">−3</span> por cada fallo</div></div>
+    <button class="btn primary big" id="btnEmpezar" type="button">¡Empezar la misión! 🚀</button><p class="record" id="record"></p>
+  </div></section>
+  <section id="pantallaJuego" class="screen" hidden><div class="card juego">
+    <p class="instruccion" id="instruccion"></p>
+    <div id="zonaJuego"></div>
+    <div class="feedback" id="feedback" role="status" hidden></div>
+    <div class="acciones"><button class="btn primary" id="btnComprobar" type="button" hidden>✔ Comprobar</button><button class="btn secondary" id="btnSiguiente" type="button" hidden>Siguiente →</button></div>
+  </div></section>
+  <section id="pantallaFin" class="screen" hidden><div class="card fin" id="fin"></div></section>
+</main>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
